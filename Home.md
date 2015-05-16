@@ -1,4 +1,4 @@
 # Welcome to the QuickAccessPopup wiki!
 
 ## Object Models
-* [Favorites](Object-Model---Favorites)
+* [Favorites and Menus](Object-Model---Favorites)
