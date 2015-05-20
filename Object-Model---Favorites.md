@@ -7,9 +7,14 @@
 * "D" Document
 * "F" Folder
 * "M" menu
+* "Q" Quick Access Popup Feature
 * "S" Special
 * "T" FTP
 * "U" URL
+
+Also:
+* "B" Back to parent menu (virtual favorite)
+* "X" End of menu (in ini file)
 
 ### Favorite Object Model (objFavorite)
 * .FavoriteType ; see Favorite Types
@@ -19,19 +24,29 @@
 * .FavoriteAppArguments ; application arguments
 * .FavoriteAppWorkingDir ; application working directory
 * .FavoritePositionSize ; Left,Top,Width,Height (comma delimited)
+* .FavoriteHotkey ; hotkey to launch this favorite
 
 ### Favorites in QuickAccessPopup.ini
 * Section: [Favorites]
 * Name: FavoriteN= where N is a number starting at 1 and necessarily consecutive (reading stops at first missing N)
 * One favorite line: 7 infos delimited by | (pipe)
 * Favorite line infos:
-  * 1 FavoriteName
-  * 2 FavoriteLocation
-  * 3 FavoriteType
+  * 1 FavoriteType
+  * 2 FavoriteName
+  * 3 FavoriteLocation
   * 4 FavoriteIconResource
   * 5 FavoriteAppArguments
   * 6 FavoriteAppWorkingDir
   * 7 FavoritePositionSize
+  * 8 FavoriteHotkey
+
+Example:
+```
+[Favorites]
+Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteAppArguments|FavoriteAppWorkingDir|FavoritePositionSize|FavoriteHotkey
+Favorite2=F|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298||||
+Favorite3=...
+```
 
 ## Menus
 
@@ -54,10 +69,3 @@
   * g_objMainMenu.MenuPath: localized name of the main menu ("Main") (see language constant lMainMenuName)
 * g_objMenuInGui: object of menu currently in Gui
 * g_objMenuIndex: index of menu path used in Gui menu dropdown list
-
-
-| Tables        | Are           | Cool  |
-| ------------- |:-------------:| -----:|
-| col 3 is      | right-aligned | $1600 |
-| col 2 is      | centered      |   $12 |
-| zebra stripes | are neat      |    $1 |
