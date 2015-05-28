@@ -2,7 +2,7 @@
 
 ## Favorites
 
-### Favorite Types
+### FavoriteType
 * "A" Application
 * "D" Document
 * "F" Folder
@@ -11,10 +11,12 @@
 * "S" Special
 * "T" FTP
 * "U" URL
+* "X" Menu Separator
+* "K" Menu Column Break
 
 Also:
 * "B" Back to parent menu (virtual favorite)
-* "X" End of menu (in ini file)
+* "Z" End of menu (in ini file)
 
 ### Favorite Object Model (objFavorite)
 * .FavoriteType ; see Favorite Types
@@ -25,6 +27,7 @@ Also:
 * .FavoriteAppWorkingDir ; application working directory
 * .FavoritePositionSize ; Left,Top,Width,Height (comma delimited)
 * .FavoriteHotkey ; hotkey to launch this favorite
+* .SubMenu ; when FavoriteType is "M"
 
 ### Favorites in QuickAccessPopup.ini
 * Section: [Favorites]
@@ -53,11 +56,11 @@ Favorite3=...
 ### Menus in QuickAccessPopup.ini
 * Inserted in Favorites (FavoriteN) with the FavoriteType "M"
 * Start: a favorite of type "M" starts a new menu under the current menu
-* End: an empty favorite of type "X" ends a submenu and returns to the parent menu
+* End: an empty favorite of type "Z" ends a submenu and returns to the parent menu
 
 ### Separators
-* Line separator: an empty favorite of type "" and of text "----------------" (see language constant lMenuSeparator) insert a line sperator in the current menu
-* Column break: an empty favorite of type "" and of text "=== column ===" (see language constant lMenuColumnBreak) insert a column break in the current menu
+* Line separator: a favorite of type "X", insert a line sperator in the current menu
+* Column break: favorite of type "K", insert a column break in the current menu
 
 ### Menu Objects Model
 * Menu object
