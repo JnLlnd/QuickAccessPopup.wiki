@@ -2,21 +2,21 @@
 
 ## Favorites
 
-### FavoriteType
-* "A" Application
-* "D" Document
-* "F" Folder
-* "M" menu
-* "Q" Quick Access Popup Feature
-* "S" Special
-* "T" FTP
-* "U" URL
-* "X" Menu Separator
-* "K" Menu Column Break
+### FavoriteType (in the order of use)
+* Folder
+* Document
+* Application
+* Special
+* URL
+* FTP
+* QAP
+* Menu
+* X (Menu Separator)
+* K (Menu Column Break)
 
 Also:
-* "B" Back to parent menu (virtual favorite)
-* "Z" End of menu (in ini file)
+* B (Back to parent menu (virtual favorite)
+* Z (End of menu in ini file)
 
 ### Favorite Object Model (objFavorite)
 * .FavoriteType ; see Favorite Types
@@ -27,7 +27,7 @@ Also:
 * .FavoriteAppWorkingDir ; application working directory
 * .FavoritePositionSize ; Left,Top,Width,Height (comma delimited)
 * .FavoriteHotkey ; hotkey to launch this favorite
-* .SubMenu ; when FavoriteType is "M"
+* .SubMenu ; when FavoriteType is "Menu"
 
 ### Favorites in QuickAccessPopup.ini
 * Section: [Favorites]
@@ -47,7 +47,7 @@ Example:
 ```
 [Favorites]
 Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteAppArguments|FavoriteAppWorkingDir|FavoritePositionSize|FavoriteHotkey
-Favorite2=F|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298||||
+Favorite2=Folder|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298||||
 Favorite3=...
 ```
 
@@ -63,12 +63,12 @@ Favorite3=...
 * Column break: favorite of type "K", insert a column break in the current menu
 
 ### Menu Objects Model
+* g_objMainMenu: object of menu structure entry point
+  * g_objMainMenu.MenuPath: localized name of the main menu ("Main") (see language constant lMainMenuName)
 * Menu object
-  * .MenuPath: path from main menu to the current submenus, delimited with " > " (see language constant lGuiSubmenuSeparator), example: "Main > Sub1 > Sub1.1"
+  * .MenuPath: path from main menu to the current submenus, delimited with " > " (see constant g_strMenuPathSeparator), example: "Main > Sub1 > Sub1.1"
   * [1]: first favorite or submenu object in menu (see Favorite Object Model)
   * [2]: second favorite or submenu object in menu (Favorite Object Model)
   * etc.
-* g_objMainMenu: object of menu structure entry point
-  * g_objMainMenu.MenuPath: localized name of the main menu ("Main") (see language constant lMainMenuName)
 * g_objMenuInGui: object of menu currently in Gui
 * g_objMenuIndex: index of menu path used in Gui menu dropdown list
