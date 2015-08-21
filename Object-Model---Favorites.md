@@ -2,7 +2,7 @@
 
 ## Favorites
 
-### FavoriteType (in the order of use)
+### FavoriteType (in the order of presentation)
 * Folder
 * Document
 * Application
@@ -21,6 +21,11 @@ Also:
 * B (Back to parent menu (virtual favorite)
 * Z (End of menu in ini file)
 
+### Favorite Types Localized Labels
+* g_objFavoriteTypesLabels
+* Key: Favorite Type
+* Value: Localized name
+
 ### Favorite Object Model (objFavorite)
 * .FavoriteType ; see Favorite Types (1)
 * .FavoriteName ; display name of this menu item (2)
@@ -30,11 +35,14 @@ Also:
 * .FavoriteAppWorkingDir ; application working directory (6)
 * .FavoriteWindowPosition ; Boolean,MinMax,Left,Top,Width,Height (comma delimited) (7)
    ; 0 for use default / 1 for remember, -1 Minimized / 0 Normal / 1 Maximized, Left (X), Top (Y), Width, Height; for example: "1,0,100,50,640,480"
-* .FavoriteHotkey ; hotkey to launch this favorite (8)
-* .FavoriteLaunchWith ; executable to use to launch the document, URL or FTP site instead of the default executable
-* .FavoriteFTPLoginName ; login name for FTP favorite (pipe replace with special code in ini file)
-* .FavoriteFTPPassword ; password for FTP favorite
-* .FavoriteGroupReplaceWhenRestoring ; boolean value replace existing Explorer windows if true, add to existing Explorer Windows if false
+* (REMOVED - will be replaced with hotkeys object linked with location .FavoriteHotkey ; hotkey to launch this favorite)
+* .FavoriteLaunchWith ; executable to use to launch the document, URL or FTP site instead of the default executable (8)
+* .FavoriteFTPLoginName ; login name for FTP favorite (pipe replace with special code in ini file) (9)
+* .FavoriteFTPPassword ; password for FTP favorite (10)
+* .FavoriteGroupSettings ; coma separated values for group restore settings (11)
+   ; 1 boolean value (replace existing Explorer windows if true, add to existing Explorer Windows if false)
+   ; 2 delay in milliseconds to insert between each favorite to restore
+   ; 3 delay in milliseconds to insert between each retries of Explorer launch
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
   * .SubMenu.MenuType ; "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
@@ -51,25 +59,19 @@ Also:
   * 5 FavoriteArguments
   * 6 FavoriteAppWorkingDir
   * 7 FavoritePositionSize
-  * 8 FavoriteHotkey
-  * 9 FavoriteLaunchWith
-  * 10 FavoriteFTPLoginName
-  * 11 FavoriteFTPPassword
-  * 12 FavoriteGroupReplaceWhenRestoring
+  * X (REMOVED FavoriteHotkey)
+  * 8 FavoriteLaunchWith
+  * 9 FavoriteFTPLoginName
+  * 10 FavoriteFTPPassword
+  * 11 FavoriteGroupSettings
 
 Example:
 ```
 [Favorites]
-Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteArguments|FavoriteAppWorkingDir|FavoritePositionSize|FavoriteHotkey|FavoriteLaunchWith|FavoriteFTPLoginName|FavoriteFTPPassword
-Favorite2=Folder|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298|||||
+Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteArguments|FavoriteAppWorkingDir|FavoritePositionSize|FavoriteLaunchWith|FavoriteFTPLoginName|FavoriteFTPPassword
+Favorite2=Folder|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298||||
 Favorite3=...
 ```
-
-### Favorite Types Localized Labels
-* g_objFavoriteTypesLabels
-* Key: Favorite Type
-* Value: Localized name
-
 
 ## Menus and Groups
 
@@ -85,11 +87,11 @@ Favorite3=...
 ### Menu Objects Model
 * g_objMainMenu: object of menu structure entry point
   * g_objMainMenu.MenuPath: localized name of the main menu ("Main") (see language constant lMainMenuName)
-  * g_objMainMenu.MenuType: "Menu"
+  * g_objMainMenu.MenuType: "Menu" (to distinguish from "Group" type)
 * Menu object
   * .MenuPath: path from main menu to the current submenus, delimited with " > " (see constant g_strMenuPathSeparator), example: "Main > Sub1 > Sub1.1"
   * .MenuType: "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
-  * [1]: back link, pointer to the parent menu ".." in all menu except main menu
+  * [1]: back link, pointer to the parent menu ".." in all menu except main menu (where it is the first item)
 	* objNewMenuBack.FavoriteType: "B" for Back link to parent menu
 	* objNewMenuBack.FavoriteName: deepest menu path between parenthesis
 	* objNewMenuBack.SubMenu: object linking to the patent menu
@@ -98,6 +100,9 @@ Favorite3=...
   * etc.
 * g_objMenuInGui: object of the menu currently in Gui
 * g_objMenusIndex: index of menu paths used in Gui menu dropdown list and to access the menu object for a given menu path
+* g_objQAPfeaturesInMenus: index of QAP features in menus, allowing to enbable/disable these menu items depending on various conditions
+  * key: QAP feature ID (including { }
+  * value: menu path(s) of menu containing this QAP feature, separated by pipe | (one QAP feature can appear in more than one menu)
 
 
 ## Special Folders
@@ -147,22 +152,17 @@ Favorite3=...
 ## QAP Features (TO REVISIT AFTER DEV)
 
 ### QAP Feature Objects (g_objQAPFeatures) definition:
-  * Key: strQAPFeatureCode
+  * Key: strQAPFeatureCode (including {})
   * Value: objOneQAPFeature
+  * Codes: {Current Folders}, {Recent Folders}, {Clipboard}, {About}, {Support}, {Help}, {Options}, {Add This Folder}, {Copy Favorite Location} and {Settings}
 
 ### QAP Feature Object (objOneQAPFeature) definition:
-  * objOneQAPFeature.DefaultName: QAP Feature localized label, key to access one QAP Feature object (example: g_objQAPFeatures[strThisDefaultName]
-  * strQAPFeatureMenu: menu to be added to the menu (including the starting ":"), empty if no submenu associated to this QAP feature
-  * strQAPFeatureCommand: command to be executed when this favorite is selected (including the ending ":"), empty if no command associated to this QAP feature
+  * objOneQAPFeature.LocalizedName: QAP Feature localized label
+  * objOneQAPFeature.QAPFeatureMenuName: menu to be added to the menu (excluding the starting ":"), empty if no submenu associated to this QAP feature
+  * objOneQAPFeature.QAPFeatureCommand: command to be executed when this favorite is selected (excluding the ending ":")
   * objOneQAPFeature.DefaultIcon: default icon (in the "file,index" format)
-  * objOneQAPFeature.Use4NavigateExplorer:
-  * objOneQAPFeature.Use4NewExplorer:
-  * objOneQAPFeature.Use4Dialog:
-  * objOneQAPFeature.Use4Console:
-  * objOneQAPFeature.Use4DOpus:
-  * objOneQAPFeature.Use4TC:
-  * objOneQAPFeature.Use4FPc:
-
+  * objOneQAPFeature.DefaultHotkey: default hotkey (string like "+^s")
+  
 ### Constants for "use" flags:
   * NAV: Navigate
   * NEW: New Explorer
@@ -177,6 +177,36 @@ Favorite3=...
   * strUse4TC
   * strUse4FPc
 
-### QAP Features list: g_objQAPFeaturesCodeByDefaultName
+### QAP Features list by names: g_objQAPFeaturesCodeByDefaultName
   * Key: default localized name (like "Add This Folder")
   * Value: QAP Feature code (strQAPFeatureCode) ("{default English name}", like "{Add This Folder}"), saved to ini file
+  * Allow to retrieve the QAP feature code from a list of feature names in gui
+
+### QAP Features list by codes: g_objQAPFeaturesDefaultNameByCode
+  * Key: QAP Feature code (strQAPFeatureCode) ("{default English name}", like "{Add This Folder}"), saved to ini file
+  * Value: default localized name (like "Add This Folder")
+  * QAP features names are not saved to ini file; instead, when loading thew ini file, QAP feature's name are retrieved in the current language from this object
+
+
+## Hotkeys (TO REVISIT AFTER DEV)
+
+Hotkeys are keyboard, mouse or joystick shortcuts supported by AutoHotkey. The hotkey syntax is described here http://ahkscript.org/docs/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the string "None".
+
+In QAP, each location pointed by a favorite can be associated to a hotkey. Supported favorite types are: Folder, Document, Application, Special, URL, FTP, QAP, Menu (to be confirmed) and Group.
+
+There is a one-to-one relation between hotkeys and locations. While this should not be common, if more than one favorite point to the same location they will share the same hotkey, based on this location.
+
+When a location hotkey is changed, it is changed for all favorites pointing to this location. When a favorite location is changed, the hotkey for this favorite will be linked to the new location. If other favorites point to the old location, their hotkey will be changed to "None".
+
+When a hotkey is activated, QAP will look for the first favorite pointing to the location linked to this hotkey and will use the options (arguments, working directory, window options, etc.) as stated in this favorite object. This means that the scenario "two favorites for the same location with different favorite options" will not be supported (unless we work on a solution if there is demand for this scenario).
+
+(*** In object model, "...Hotkys..." to be replaced by "...Hotkeys..." after transition to object ***)
+
+### Hotkeys by Location Objects (g_objHotkysByLocation) definition:
+  * Key: favorite location
+  * Value: hotkey
+
+### Location by Hotkeys Objects (g_objLocationByHotkys) definition:
+  * Key: hotkey (see syntax http://ahkscript.org/docs/Hotkeys.htm#Symbols)
+  * Value: favorite location
+
