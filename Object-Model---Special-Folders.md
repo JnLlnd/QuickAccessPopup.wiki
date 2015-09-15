@@ -1,5 +1,3 @@
-# Object Model - Special Folders
-
 ## Special Folders
 
 ### Special Folder Objects (g_objSpecialFolders) definition:
