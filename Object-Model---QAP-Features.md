@@ -1,5 +1,3 @@
-# Object Model - QAP Features
-
 ## QAP Features (TO REVISIT AFTER DEV)
 
 ### QAP Feature Objects (g_objQAPFeatures) definition:
