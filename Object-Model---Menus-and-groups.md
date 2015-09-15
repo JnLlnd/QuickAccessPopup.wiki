@@ -1,0 +1,31 @@
+## Menus and Groups
+
+### Menus and Groups in QuickAccessPopup.ini
+* Inserted in Favorites (FavoriteN) with the FavoriteType "Menu" or "Group"
+* Start: a favorite of type "Menu" or "Group" starts a new menu under the current menu
+* End: an empty favorite of type "Z" ends a submenu (menu or group) and returns to the parent menu
+
+### Separators
+* Line separator: a favorite of type "X", insert a line sperator in the current menu
+* Column break: favorite of type "K", insert a column break in the current menu
+
+### Menu Objects Model
+* g_objMainMenu: object of menu structure entry point
+  * g_objMainMenu.MenuPath: localized name of the main menu ("Main") (see language constant lMainMenuName)
+  * g_objMainMenu.MenuType: "Menu" (to distinguish from "Group" type)
+* Menu object
+  * .MenuPath: path from main menu to the current submenus, delimited with " > " (see constant g_strMenuPathSeparator), example: "Main > Sub1 > Sub1.1"
+  * .MenuType: "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
+  * [1]: back link, pointer to the parent menu ".." in all menu except main menu (where it is the first item)
+	* objNewMenuBack.FavoriteType: "B" for Back link to parent menu
+	* objNewMenuBack.FavoriteName: deepest menu path between parenthesis
+	* objNewMenuBack.SubMenu: object linking to the patent menu
+  * [2]: first favorite or submenu object in menu (see Favorite Object Model)
+  * [3]: second favorite or submenu object in menu (Favorite Object Model)
+  * etc.
+* g_objMenuInGui: object of the menu currently in Gui
+* g_objMenusIndex: index of menu paths used in Gui menu dropdown list and to access the menu object for a given menu path
+* g_objQAPfeaturesInMenus: index of QAP features in menus, allowing to enbable/disable these menu items depending on various conditions
+  * key: QAP feature ID (including { }
+  * value: menu path(s) of menu containing this QAP feature, separated by pipe | (one QAP feature can appear in more than one menu)
+
