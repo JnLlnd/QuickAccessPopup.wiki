@@ -1,5 +1,3 @@
-# Object Model - Favorites and Menus
-
 ## Favorites
 
 ### FavoriteType (in the order of presentation)
@@ -50,7 +48,7 @@ Also:
 ### Favorites in QuickAccessPopup.ini
 * Section: [Favorites]
 * Name: FavoriteN= where N is a number starting at 1 and necessarily consecutive (reading stops at first missing N)
-* One favorite line: infos delimited by | (pipe), real pipes replaced with escape code "С��" in ini file for all except 1, 7 and 8
+* One favorite line: infos delimited by | (pipe), real pipes replaced with escape code "Ð¡þ€" in ini file for all except 1, 7 and 8
 * Favorite line infos:
   * 1 FavoriteType
   * 2 FavoriteName
