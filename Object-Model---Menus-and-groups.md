@@ -1,5 +1,3 @@
-# Object Model - Menus and groups
-
 ## Menus and Groups
 
 ### Menus and Groups in QuickAccessPopup.ini
