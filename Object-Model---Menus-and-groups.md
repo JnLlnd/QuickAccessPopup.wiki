@@ -15,7 +15,8 @@
   * g_objMainMenu.MenuType: "Menu" (to distinguish from "Group" type)
 * Menu object
   * .MenuPath: path from main menu to the current submenus, delimited with " > " (see constant g_strMenuPathSeparator), example: "Main > Sub1 > Sub1.1"
-  * .MenuType: "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
+  * .MenuType: "Menu", "Group" or "External" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
+  * .MenuExternalPath: path to external settings ini file
   * [1]: back link, pointer to the parent menu ".." in all menu except main menu (where it is the first item)
 	* objNewMenuBack.FavoriteType: "B" for Back link to parent menu
 	* objNewMenuBack.FavoriteName: deepest menu path between parenthesis
@@ -29,3 +30,5 @@
   * key: QAP feature ID (including { }
   * value: menu path(s) of menu containing this QAP feature, separated by pipe | (one QAP feature can appear in more than one menu)
 
+### Group Settings
+* See ".FavoriteGroupSettings" in Object Model - Favorites
