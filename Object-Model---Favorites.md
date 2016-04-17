@@ -60,7 +60,7 @@ Also:
 
 ### Favorites in QuickAccessPopup.ini
 * Section: [Favorites]
-* Name: FavoriteN= where N is a number starting at 1 and necessarily consecutive (reading stops at first missing N)
+* Name: FavoriteN= where N is a number starting at 1 (or more in an external menu) and necessarily consecutive (reading stops at first missing N)
 * One favorite line: infos delimited by | (pipe), real pipes replaced with escape code "Ð¡þ€" in ini file for all except 1, 7 and 8
 * Favorite line infos:
   * 1 FavoriteType
@@ -79,7 +79,7 @@ Also:
 Example:
 ```
 [Favorites]
-Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteArguments|FavoriteAppWorkingDir|FavoriteWindowPosition|FavoriteLaunchWith|FavoriteLoginName|FavoritePassword
-Favorite2=Folder|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298||||
+Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteArguments|FavoriteAppWorkingDir|FavoriteWindowPosition|FavoriteLaunchWith|FavoriteLoginName|FavoritePassword|FavoriteGroupSettings
+Favorite2=Folder|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298|||||||
 Favorite3=...
 ```
