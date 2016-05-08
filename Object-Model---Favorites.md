@@ -40,7 +40,9 @@ Also:
 * (REMOVED - will be replaced with hotkeys object linked with location .FavoriteHotkey ; hotkey to launch this favorite)
 * .FavoriteLaunchWith (8)
    ; for type Application: activate existing instance if running when equals 1
-   ; for type Snippet: send snippet to current application using macro mode (not raw) when equals 1
+   ; for type Snippet: semi-colon separated values
+   ; 1 boolean (true: send snippet to current application using macro mode / else paste as raw text)
+   ; 2 prompt (pause prompt before pasting/launching the snippet)
    ; for all other types: executable to use to launch the document, URL or FTP site instead of the default executable
 * .FavoriteLoginName ; login name for FTP favorite (pipe replace with special code in ini file) (9)
 * .FavoritePassword ; password for FTP favorite (10)
