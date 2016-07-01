@@ -54,7 +54,10 @@ Also:
    ; For type External:
    ; integer starting number of favorites in external settings file
    ; (note: boolean value read-only of external menu is stored only in its settings ini file itself under [Global] MenuReadOnly=0/1)
- * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
+* .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode
+* .FavoriteElevate ; elevate application, 0 do not elevate, 1 elevate
+* .FavoriteDisabled ; favorite disabled, not shown in menu, can be a submenu then all subitems are skipped
+* .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
   * .SubMenu.MenuType ; "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
   * .SubMenu.MenuExternalPath: path to external settings ini file
@@ -77,6 +80,9 @@ Also:
   * 9 FavoriteLoginName
   * 10 FavoritePassword
   * 11 FavoriteGroupSettings
+  * 12 FavoriteFtpEncoding
+  * 13 FavoriteElevate
+  * 14 FavoriteDisabled
 
 Example:
 ```
