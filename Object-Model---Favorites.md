@@ -54,9 +54,15 @@ Also:
    ; For type External:
    ; integer starting number of favorites in external settings file
    ; (note: boolean value read-only of external menu is stored only in its settings ini file itself under [Global] MenuReadOnly=0/1)
-* .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode
-* .FavoriteElevate ; elevate application, 0 do not elevate, 1 elevate
-* .FavoriteDisabled ; favorite disabled, not shown in menu, can be a submenu then all subitems are skipped
+* .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode (12)
+* .FavoriteElevate ; elevate application, 0 do not elevate, 1 elevate (13)
+* .FavoriteDisabled ; favorite disabled, not shown in menu, can be a submenu then all subitems are skipped (14)
+* .FavoriteFolderLiveLevels ; integer value, number of subfolders to include in submenu(s), 0 if not a live folder (15)
+* .FavoriteFolderLiveDocuments ; boolean value, if true include documents in live folder (16)
+* .FavoriteFolderLiveColumns ; number of items per column in live folder menus, empty for no columns (17)
+* .FavoriteFolderLiveIncludeExclude ; boolean value, if true include extensions in FavoriteFolderLiveExtensions, if false exclude them (18)
+* .FavoriteFolderLiveExtensions ; extensions of files to include or exclude in live folder (19)
+
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
   * .SubMenu.MenuType ; "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
@@ -83,6 +89,11 @@ Also:
   * 12 FavoriteFtpEncoding
   * 13 FavoriteElevate
   * 14 FavoriteDisabled
+  * 15 FavoriteFolderLive
+  * 16 FavoriteFolderLiveDocuments
+  * 17 FavoriteFolderLiveColumns
+  * 18 FavoriteFolderLiveIncludeExclude
+  * 19 FavoriteFolderLiveExtensions
 
 Example:
 ```
