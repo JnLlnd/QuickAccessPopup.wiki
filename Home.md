@@ -2,7 +2,7 @@
 
 ## Object Models
 * [Favorites](Object-Model---Favorites)
-* [Menus and groups](Object-Model---Menus-and-groups)
 * [Special Folders](Object-Model---Special-Folders)
+* [Menus and groups](Object-Model---Menus-and-groups)
 * [QAP Features](Object-Model---QAP-Features)
 * [Hotkeys](Object-Model---Hotkeys)
