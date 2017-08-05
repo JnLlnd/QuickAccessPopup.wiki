@@ -52,11 +52,11 @@ Also:
    ; 2 restore folders with "Explorer" or "Other" (Directory Opus, Total Commander or FPconnect)
    ; 3 delay in milliseconds to insert between each favorite to restore
    ; For type External:
-   ; integer starting number of favorites in external settings file
+   ; integer starting number of favorites in external settings file (DEPRECATED since v8.1.9.1 - supported but removed from add/edit favorite dialog box)
    ; (note: boolean value read-only of external menu is stored only in its settings ini file itself under [Global] MenuReadOnly=0/1)
 * .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode (12)
 * .FavoriteElevate ; elevate application, 0 do not elevate, 1 elevate (13)
-* .FavoriteDisabled ; favorite disabled, not shown in menu, can be a submenu then all subitems are skipped (14)
+* .FavoriteDisabled ; favorite disabled, not shown in menu (or disabled in group), can be a submenu then all subitems are skipped (14)
 * .FavoriteFolderLiveLevels ; integer value, number of subfolders to include in submenu(s), 0 if not a live folder (15)
 * .FavoriteFolderLiveDocuments ; boolean value, if true include documents in live folder (16)
 * .FavoriteFolderLiveColumns ; number of items per column in live folder menus, empty for no columns (17)
@@ -66,7 +66,7 @@ Also:
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
   * .SubMenu.MenuType ; "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
-  * .SubMenu.MenuExternalPath: path to external settings ini file
+  * .SubMenu.MenuExternalPath ; path to external settings ini file
 (removed in v6.0.6 because should always be encoded : * .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode)
 
 ### Favorites in QuickAccessPopup.ini

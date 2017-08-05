@@ -21,7 +21,7 @@
   * [1]: back link, pointer to the parent menu ".." in all menu (where it is the first item) except in main menu 
 	* objNewMenuBack.FavoriteType: "B" for Back link to parent menu
 	* objNewMenuBack.FavoriteName: deepest menu path between parenthesis
-	* objNewMenuBack.SubMenu: object linking to the patent menu
+	* objNewMenuBack.SubMenu: object linking to the parent menu
   * [2]: first favorite or submenu object in menu (see Favorite Object Model)
   * [3]: second favorite or submenu object in menu (see Favorite Object Model)
   * etc.
@@ -33,3 +33,19 @@
 
 ### Group Settings
 * See ".FavoriteGroupSettings" in Object Model - Favorites
+
+### Live Folders Menus
+* Excerpt from Favorite Folder when option "Live Folder" is checked
+  * .FavoriteFolderLiveLevels ; integer value, number of subfolders to include in submenu(s), 0 if not a live folder (15)
+  * .FavoriteFolderLiveDocuments ; boolean value, if true include documents in live folder (16)
+  * .FavoriteFolderLiveColumns ; number of items per column in live folder menus, empty for no columns (17)
+  * .FavoriteFolderLiveIncludeExclude ; boolean value, if true include extensions in FavoriteFolderLiveExtensions, if false exclude them (18)
+  * .FavoriteFolderLiveExtensions ; extensions of files to include or exclude in live folder (19)
+* Menu Object for Live Folder
+  * objNewMenu.IsLiveMenu ; true if this is a Live Folder Menu
+  * objNewMenu.LiveMenuParentPath ; path to Live Folder Menu parent menu "Main > Etc..."
+  * objNewMenu.LiveMenuParentPosition ; position of Live Folder in parent menu
+  * objNewMenu.MenuPath ; Live Folder Menu path (example: "Main > Etc. > Live Folder")
+  * objNewMenu.MenuType ; "Menu", will be handled like regular menus when building menu
+  * Note 1: objNewMenu includes a "fake" back menu (not shown in menu and never accessed in Settings)
+  * Note 2: objNewMenu include a "self" Live Folder item pointing to the live folder itself
