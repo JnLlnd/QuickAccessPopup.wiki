@@ -1,6 +1,33 @@
-## Hotkeys (for v8.1+)
+## Shortcuts (Hotkeys) and Hotstrings
 
-Hotkeys are keyboard, mouse or joystick shortcuts supported by AutoHotkey. The hotkey syntax is described here http://ahkscript.org/docs/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the string "None".
+Hotkeys (or shortcuts) are keyboard, mouse or joystick shortcuts supported by AutoHotkey. The hotkey syntax is described here http://ahkscript.org/docs/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the string "None".
+
+Hotstrings are strings that can trigger a favorite. It is similar to the Hotstrings in AHK (described here https://autohotkey.com/docs/Hotstrings.htm). However, QAP is managing hostrings it own way (see below).
+
+## Shortcuts (Hotkeys) for versions from v8.7.1.93
+
+In QAP, each favorite in the [Favorites] section can be associated to a shortcut (hotkey). All types of favorites can be associated to a shortcut (except when inside a group). Shortcuts can be associated to favorites in Shared menus but if the same shortcut is used in more than one favorite, only the last favorite shortcut will remain active.
+
+When a shortcut is activated, QAP will retrieve its associated favorite and will use the options (arguments, working directory, window options, etc.) as stated in this favorite object.
+
+### Favorites by Shortcut Objects (g_objFavoritesObjectsByShortcut) definition:
+  * Key: shortcut (hotkey) in AHK syntax
+  * Value:  favorite object
+
+## Hotstrings for versions from v8.7.1.94
+
+In the settings file, hotstrings are saved in the [Favorites] section at position #21 with the format "trigger:options". The absence of hotkey is represented by an empty string.
+
+Valid chars in hotstrings are: letters (a-z), numbers (0-9) and these symbols: # $ % & * + < = > @ ^ _ ` | ~
+
+Options for hotstrings (after the ":" in the favorotes settings) are "k" (Keep hotstring - do not delete the typed trigger), "c" (Case sensitive) and "*" (Wait ending key - the triggered favorite is launched only after one of these ending kleys is pressed: - ( ) ' : ; " / , . ? ! [ ] { } \ Enter and Space. All options are false by default.
+
+### Favorites by Hotstrings Objects (g_objFavoritesObjectsByHotstring) definition:
+  * This object is created using the "Scripting.Dictionary" COM object in order to support case sensitive keys
+  * Key: hotstring in the format "trigger:options"
+  * Value: favorite object
+
+## Hotkeys for versions from v8.1 to v8.7.1.1
 
 In QAP, each location pointed by a favorite can be associated to a hotkey. All types of favorites can be associated to a hotkey (except when inside a group). Hotkeys can be linked to favorites in Shared menus but these shortcuts are local to the user (not part of the Shared menu external file).
 
@@ -14,17 +41,7 @@ When a hotkey is activated, QAP will look for the first favorite with the name|l
   * Key: favorite name|favorite location (concatenated, with "|" pipe separator; name is empty for QAP features)
   * Value: hotkey
 
-### (NOT REQUIRED) Names by Hotkey Objects (g_objNameByHotkeys) definition:
-  * Key: hotkey (see syntax http://ahkscript.org/docs/Hotkeys.htm#Symbols)
-  * Value: favorite name
-
-### (NOT REQUIRED) Locations by Hotkey Objects (g_objLocationByHotkeys) definition:
-  * Key: hotkey (see syntax http://ahkscript.org/docs/Hotkeys.htm#Symbols)
-  * Value: favorite location
-
-## Hotkeys (for versions prior to v8.1)
-
-Hotkeys are keyboard, mouse or joystick shortcuts supported by AutoHotkey. The hotkey syntax is described here http://ahkscript.org/docs/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the string "None".
+## Hotkeys for versions prior to v8.1
 
 In QAP, each location pointed by a favorite can be associated to a hotkey. All types of favorites can be associated to a hotkey (except when inside a group).
 
@@ -37,8 +54,3 @@ When a hotkey is activated, QAP will look for the first favorite pointing to the
 ### Hotkeys by Location Objects (g_objHotkeysByLocation) definition:
   * Key: favorite location
   * Value: hotkey
-
-### (NOT USED) Location by Hotkeys Objects (g_objLocationByHotkeys) definition:
-  * Key: hotkey (see syntax http://ahkscript.org/docs/Hotkeys.htm#Symbols)
-  * Value: favorite location
-
