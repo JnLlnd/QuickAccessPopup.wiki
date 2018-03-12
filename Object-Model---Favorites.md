@@ -11,6 +11,7 @@
 * FTP
 * QAP
 * Snippet
+* Text (Text Menu Separator)
 
 * Menu
 * Group
@@ -37,12 +38,15 @@ Also:
 * .FavoriteAppWorkingDir ; application working directory or external menu settings file location (6)
 * .FavoriteWindowPosition ; Boolean,MinMax,Left,Top,Width,Height,Delay,RestoreSide (comma delimited) (7)
    ; 0 for use default / 1 for remember, -1 Minimized / 0 Normal / 1 Maximized, Left (X), Top (Y), Width, Height, Delay (default 200 ms), L Left / R Right; for example: "1,0,100,50,640,480,200" or "0,,,,,,,L"
-* (REMOVED - will be replaced with hotkeys object linked with location .FavoriteHotkey ; hotkey to launch this favorite)
+* (REMOVED - replaced by .FavoriteShortcut) .FavoriteHotkey ; hotkey to launch this favorite
 * .FavoriteLaunchWith (8)
    ; for type Application: activate existing instance if running when equals 1
    ; for type Snippet: semi-colon separated values
    ; 1 boolean (true: send snippet to current application using macro mode / else paste as raw text)
    ; 2 prompt (pause prompt before pasting/launching the snippet)
+   ; 3 boolean (true: display snippet with EOL and Tab processed / else display snippet raw)
+   ; 4 boolean (true: display snippet with fixed-font / else display with default proportional font)
+   ; 5 integer (snippet display font size)
    ; for all other types: executable to use to launch the document, URL or FTP site instead of the default executable
 * .FavoriteLoginName ; login name for FTP favorite (pipe replace with special code in ini file) (9)
 * .FavoritePassword ; password for FTP favorite (10)
@@ -62,6 +66,9 @@ Also:
 * .FavoriteFolderLiveColumns ; number of items per column in live folder menus, empty for no columns (17)
 * .FavoriteFolderLiveIncludeExclude ; boolean value, if true include extensions in FavoriteFolderLiveExtensions, if false exclude them (18)
 * .FavoriteFolderLiveExtensions ; extensions of files to include or exclude in live folder (19)
+* .FavoriteShortcut ; (new in v8.7.1.93) shortcut (mouse or keyboard hotkey) to launch this favorite (20)
+* .FavoriteHotstring ; (new in v8.7.1.94) hotstring to launch this favorite and options, format: "trigger:options" (21)
+   ; options: "c" case sensitive (default off), "*" ending character not required (default off), "k" keep hotstring (default off)
 
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
@@ -94,6 +101,8 @@ Also:
   * 17 FavoriteFolderLiveColumns
   * 18 FavoriteFolderLiveIncludeExclude
   * 19 FavoriteFolderLiveExtensions
+  * 20 .FavoriteShortcut
+  * 21 .FavoriteHotstring
 
 Example:
 ```
