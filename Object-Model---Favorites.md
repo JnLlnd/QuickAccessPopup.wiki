@@ -40,6 +40,7 @@ Also:
    ; 0 for use default / 1 for remember, -1 Minimized / 0 Normal / 1 Maximized, Left (X), Top (Y), Width, Height, Delay (default 200 ms), L Left / R Right; for example: "1,0,100,50,640,480,200" or "0,,,,,,,L"
 * (REMOVED - replaced by .FavoriteShortcut) .FavoriteHotkey ; hotkey to launch this favorite
 * .FavoriteLaunchWith (8)
+   ; This field became a "multi-purpose" parameter...
    ; for type Application: activate existing instance if running when equals 1
    ; for type Snippet: semi-colon separated values
    ; 1 boolean (true: send snippet to current application using macro mode / else paste as raw text)
@@ -47,6 +48,7 @@ Also:
    ; 3 boolean (true: display snippet with EOL and Tab processed / else display snippet raw)
    ; 4 boolean (true: display snippet with fixed-font / else display with default proportional font)
    ; 5 integer (snippet display font size)
+   ; for type External: path of the external menu
    ; for all other types: executable to use to launch the document, URL or FTP site instead of the default executable
 * .FavoriteLoginName ; login name for FTP favorite (pipe replace with special code in ini file) (9)
 * .FavoritePassword ; password for FTP favorite (10)
@@ -69,6 +71,8 @@ Also:
 * .FavoriteShortcut ; (new in v8.7.1.93) shortcut (mouse or keyboard hotkey) to launch this favorite (20)
 * .FavoriteHotstring ; (new in v8.7.1.94) hotstring to launch this favorite and options, format: "trigger:options" (21)
    ; options: "c" case sensitive (default off), "*" ending character not required (default off), "k" keep hotstring (default off)
+* .FavoriteFolderLiveSort ; two chars: sort order A or D and sort criteria 1 file name, 2 extension, 3 size or 4 modified date (22)
+* .FavoriteUniversalApplication ; true if application is Windows 10 Universal application (UWP)
 
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
@@ -101,8 +105,10 @@ Also:
   * 17 FavoriteFolderLiveColumns
   * 18 FavoriteFolderLiveIncludeExclude
   * 19 FavoriteFolderLiveExtensions
-  * 20 .FavoriteShortcut
-  * 21 .FavoriteHotstring
+  * 20 FavoriteShortcut
+  * 21 FavoriteHotstring
+  * 22 FavoriteFolderLiveSort
+  * 23 FavoriteUniversalApplication
 
 Example:
 ```
