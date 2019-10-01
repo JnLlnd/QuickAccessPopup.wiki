@@ -81,7 +81,8 @@ Also:
 * .FavoriteUsageDb ; level of usage of this favorite (TBD - combo of occurrences in Recent Items and launches from QAP menu) (added in v9.2) (26)
    ; (note: values updated in object model when loading the app, saved to ini file when saves favorites, or when exit if user never saved favorites)
 * .FavoriteFolderLiveShowIcons ; show icons in live folders, default true (27)
-* .FavoriteFolderLiveShowHiddenSystem ; show hidden (+1) or system (+2) files, default 0+0 (28)
+* .FavoriteFolderLiveShowHiddenSystem ; show hidden (+1) or system (+2) files in live folders, default 0+0 (28)
+* .blnFavoriteFolderLiveShowExtensions ; show file extrension in live folders (28)
 
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
@@ -124,6 +125,9 @@ Also:
   * 24 FavoriteDateCreated
   * 25 FavoriteDateModified
   * 26 FavoriteUsageDb
+  * 27 FavoriteFolderLiveShowIcons
+  * 28 FavoriteFolderLiveShowHiddenSystem
+  * 29 blnFavoriteFolderLiveShowExtensions
 
 Example:
 ```
