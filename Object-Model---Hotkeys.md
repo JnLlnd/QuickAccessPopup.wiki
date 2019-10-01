@@ -1,5 +1,7 @@
 ## Shortcuts (Hotkeys) and Hotstrings
 
+(this page has not been updated for QAP v10 yet)
+
 Hotkeys (or shortcuts) are keyboard, mouse or joystick shortcuts supported by AutoHotkey. The hotkey syntax is described here http://ahkscript.org/docs/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the string "None".
 
 Hotstrings are strings that can trigger a favorite. It is similar to the Hotstrings in AHK (described here https://autohotkey.com/docs/Hotstrings.htm). However, QAP is managing hostrings it own way (see below).

@@ -1,5 +1,7 @@
 ## QAP Features (TO REVISIT AFTER DEV)
 
+(this page has not been updated for QAP v10 yet)
+
 ### QAP Feature Objects (g_objQAPFeatures) definition:
   * Key: strQAPFeatureCode (including {})
   * Value: objOneQAPFeature

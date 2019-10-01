@@ -1,5 +1,7 @@
 ## Special Folders
 
+(this page has not been updated for QAP v10 yet)
+
 ### Special Folder Objects (g_objSpecialFolders) definition:
   * Key: strClassIdOrPath
   * Value: objOneSpecialFolder

@@ -1,5 +1,7 @@
 ## Menus and Groups
 
+(this page has not been updated for QAP v10 yet)
+
 ### Menus and Groups in QuickAccessPopup.ini
 * Inserted in Favorites (FavoriteN) with the FavoriteType "Menu", "Group" or "External"
 * Start: a favorite of type "Menu", "Group" or "External" starts a new menu under the current menu
