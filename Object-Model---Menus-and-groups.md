@@ -16,8 +16,11 @@
 * Menu object
   * .MenuPath: path from main menu to the current submenus, delimited with " > " (see constant g_strMenuPathSeparator), example: "Main > Sub1 > Sub1.1"
   * .MenuType: "Menu", "Group" or "External" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
+  * .MenuLoaded (in Containers class .MenuExternalLoaded: true if the external menu was loaded, false if not loaded or not an external menu
   * .MenuExternalPath: path to external settings ini file
-  * .MenuLoaded: true if the external menu was loaded, false if not loaded or not an external menu
+  * .MenuExternalLastModifiedFromSystem: if true (v9.1+) modification timestamp taken from system and adjusted to UTC (needed for users of Dropbox, etc.) if false use file timestamp from file (OK for file servers)
+  * .MenuExternalLastModifiedWhenLoaded: timestamp of last modification of menu when external menu loaded, if MenuExternalLastModifiedFromSystem time is adjusted to UTC
+  * .MenuExternalLastModifiedNow: current timestamp of last modification of menu, if MenuExternalLastModifiedFromSystem time is adjusted to UTC
   * [1]: back link, pointer to the parent menu ".." in all menu (where it is the first item) except in main menu 
 	* objNewMenuBack.FavoriteType: "B" for Back link to parent menu
 	* objNewMenuBack.FavoriteName: deepest menu path between parenthesis
@@ -49,3 +52,15 @@
   * objNewMenu.MenuType ; "Menu", will be handled like regular menus when building menu
   * Note 1: objNewMenu includes a "fake" back menu (not shown in menu and never accessed in Settings)
   * Note 2: objNewMenu include a "self" Live Folder item pointing to the live folder itself
+
+### External Menus
+* Ini file values
+  * (see: https://www.quickaccesspopup.com/shared-menus-advanced-users/)
+  * [Global]
+  * MenuName=HR Resources Menu
+  * WriteAccessUsers=Mary,Jean
+  * WriteAccessMessage=Please contact Mary at HR for suggestions about the HR shared menu.
+  * MenuReservedBy=
+  * MenuType=3 ; 1 Personal (default), 2 Collaborative, 3 Centralized
+  * LastModified=20170316093906
+  
