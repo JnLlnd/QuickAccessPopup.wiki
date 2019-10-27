@@ -65,7 +65,7 @@ Also:
    ; (note: boolean value read-only of external menu is stored only in its settings ini file itself under [Global] MenuReadOnly=0/1)
 * .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode (12)
 * .FavoriteElevate ; elevate application, 0 do not elevate, 1 elevate (13)
-* .FavoriteDisabled ; favorite disabled, not shown in menu (or disabled in group), can be a submenu then all subitems are skipped (14)
+* .FavoriteDisabled ; favorite enabled and visible (0), disabled+hidden (1), enabled but hidden in menu and shortcut/hotstring active (-1), can be a submenu then all subitems are disabled or hidden (14)
 * .FavoriteFolderLiveLevels ; integer value, number of subfolders to include in submenu(s), 0 if not a live folder (15)
 * .FavoriteFolderLiveDocuments ; boolean value, if true include documents in live folder (16)
 * .FavoriteFolderLiveColumns ; number of items per column in live folder menus, empty for no columns (17)
@@ -80,9 +80,9 @@ Also:
 * .FavoriteDateModified ; UTC date of last modification of the favorite in QAP, in YYYYMMDDHH24MISS format (added in v9.1.x) (25)
 * .FavoriteUsageDb ; level of usage of this favorite (TBD - combo of occurrences in Recent Items and launches from QAP menu) (added in v9.2) (26)
    ; (note: values updated in object model when loading the app, saved to ini file when saves favorites, or when exit if user never saved favorites)
-* .FavoriteFolderLiveShowIcons ; show icons in live folders, default true (27)
+* .FavoriteFolderLiveHideIcons ; hide icons in live folders, default false (27)
 * .FavoriteFolderLiveShowHiddenSystem ; show hidden (+1) or system (+2) files in live folders, default 0+0 (28)
-* .blnFavoriteFolderLiveShowExtensions ; show file extrension in live folders (28)
+* .blnFavoriteFolderLiveHideExtensions ; hide file extrension in live folders, default false (29)
 
 * .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
   * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
