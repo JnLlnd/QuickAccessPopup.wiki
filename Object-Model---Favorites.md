@@ -146,7 +146,7 @@ The number at the end of each line is the field position in the ini line.
 
 ### Container links (not saved)
 * `.oParentMenu`: `Container` object of the menu containing this item
-* `.oSubMenu`: for containers (Menu, Group, External, Task), the `Container` object of the submenu (see [Menus and groups](Object-Model---Menus-and-groups))
+* `.oSubMenu`: for containers (Menu, Group, External, Task), the `Container` object of the submenu (see [Containers](Object-Model---Containers))
 * `.oGroupSubMenu`: for groups displayed in a submenu, a copy of the group as a regular menu
 
 ### Other properties not saved
