@@ -1,138 +1,229 @@
 # Object Model - Favorites
 
-## Favorites
+(updated for QAP v12.4.9 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
 
-### FavoriteType (in the order of presentation)
-* Folder
-* Document
-* Application
-* Special
-* URL
-* FTP
-* QAP
-* Snippet
-* Text (Text Menu Separator)
-* WindowsApp (Universal Applications / UWP)
+## Favorite Types
 
-(v10 note: for items in dynamic menus, the FavoriteType can be the command to use when opening an item from this dynamic menu.)
+### FavoriteType system names
+Favorite types are stored in the settings file (field 1) using these system names. They are listed here in the internal order used by `class Favorites`. The localized strings `DialogFavoriteTypesLabels`, `DialogFavoriteTypesShortNames`, `DialogFavoriteTypesLocationLabels` and `DialogFavoriteTypesHelpN` must follow the same order.
 
-* Menu
-* Group
-* External
+| # | System name | Description |
+|---|---|---|
+| 1 | Folder | Folder (can be a Live Folder, see fields 15-19, 22, 27-29, 31, 33-34) |
+| 2 | Document | Document file |
+| 3 | Application | Executable application |
+| 4 | Special | Special Folder (location is the key of `o_SpecialFolders.AA`: Class ID or path) |
+| 5 | URL | Web page or other URL |
+| 6 | FTP | FTP site |
+| 7 | QAP | QAP feature (location is the QAP feature code, like `{Settings}`) |
+| 8 | Menu | Submenu (container) |
+| 9 | Group | Group of favorites launched together (container) |
+| 10 | Task | Task menu (container with task properties, see field 39) |
+| 11 | X | Menu separator (line) |
+| 12 | K | Menu column break |
+| 13 | B | Back to parent menu (virtual favorite, deprecated since v10) |
+| 14 | Snippet | Text or macro snippet (location is the snippet content) |
+| 15 | External | Shared menu stored in an external settings file (container) |
+| 16 | Text | Text menu separator (label) |
+| 17 | WindowsApp | Universal Windows Application (UWP) |
+| 18 | QCE | Quick Clipboard Editor command |
 
-* X (Menu Separator)
-* K (Menu Column Break)
+Also, in the settings file only:
+* Z (end of a container: menu, group, task or external menu)
 
-Also:
-* B (Back to parent menu, virtual favorite)
-* Z (End of menu in ini file)
+Containers are the types `Menu`, `Group`, `Task` and `External` (see `InStrFavoriteType("Menu|Group|External|Task", ...)` and `Container.Item.IsContainer()`).
 
-### Favorite Types Localized Labels
-* g_objFavoriteTypesLabels
-* Key: Favorite Type
-* Value: Localized name
+Note: for items in dynamic menus, the FavoriteType can be the command to use when opening an item from this dynamic menu (for example `OpenDOpusLayout`).
 
-### Favorite Object Model (objFavorite)
-* .FavoriteType ; see Favorite Types (1)
-* .FavoriteName ; display name of this menu item (2)
-* .FavoriteLocation ; path, URL, snippet content, DOpus Layout pathname or menu path (without main menu, "> Sub1 > Sub2") for this menu item (3)
-* .FavoriteIconResource ; icon resource in format "iconfile,iconindex" (4)
-* .FavoriteArguments ; command-line arguments (5)
-* .FavoriteAppWorkingDir ; application working directory or external menu settings file location (6)
-* .FavoriteWindowPosition ; Boolean,MinMax,Left,Top,Width,Height,Delay,RestoreSide/Monitor (comma delimited) (7)
-   ; 0 for use default / 1 for remember, -1 Minimized / 0 Normal / 1 Maximized, Left (X), Top (Y), Width, Height, Delay (default 200 ms),
-   ; For DOpus or TC: L Left / R Right / For Explorer: 1 Primary / 2 Secondary...; for example: "1,0,100,50,640,480,200" or "0,,,,,,,L"
-* (REMOVED - replaced by .FavoriteShortcut) .FavoriteHotkey ; hotkey to launch this favorite
-* .FavoriteLaunchWith (8)
-   ; This field became a "multi-purpose" parameter...
-   ; for type Application: activate existing instance if running when equals 1
-   ; for type Snippet: semi-colon separated values
-   ; 1 boolean (true: send snippet to current application using macro mode / else paste as raw text)
-   ; 2 prompt (pause prompt before pasting/launching the snippet)
-   ; 3 boolean (true: display snippet with EOL and Tab processed / else display snippet raw)
-   ; 4 boolean (true: display snippet with fixed-font / else display with default proportional font)
-   ; 5 integer (snippet display font size)
-   ; for all other types: executable to use to launch the document, URL or FTP site instead of the default executable
-* .FavoriteLoginName ; login name for FTP favorite (pipe replace with special code in ini file) (9)
-* .FavoritePassword ; password for FTP favorite (10)
-* .FavoriteGroupSettings ; coma separated values for group restore settings (11)
-   ; For type Group:
-   ; 1 boolean value (replace existing Explorer windows if true, add to existing Explorer Windows if false)
-   ; 2 restore folders with "Windows Explorer" or "Other" (Directory Opus, Total Commander or FPconnect)
-   ; 3 delay in milliseconds to insert between each favorite to restore
-   ; For type External:
-   ; integer starting number of favorites in external settings file (DEPRECATED since v8.1.9.1 - supported but removed from add/edit favorite dialog box)
-   ; (note: boolean value read-only of external menu is stored only in its settings ini file itself under [Global] MenuReadOnly=0/1)
-* .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode (12)
-* .FavoriteElevate ; elevate application, 0 do not elevate, 1 elevate (13)
-* .FavoriteDisabled ; favorite enabled and visible (0), disabled+hidden (1), enabled but hidden in menu and shortcut/hotstring active (-1), can be a submenu then all subitems are disabled or hidden (14)
-* .FavoriteFolderLiveLevels ; integer value, number of subfolders to include in submenu(s), 0 if not a live folder (15)
-* .FavoriteFolderLiveDocuments ; boolean value, if true include documents in live folder (16)
-* .FavoriteFolderLiveColumns ; number of items per column in live folder menus, empty for no columns (17)
-* .FavoriteFolderLiveIncludeExclude ; boolean value, if true include extensions in FavoriteFolderLiveExtensions, if false exclude them (18)
-* .FavoriteFolderLiveExtensions ; extensions of files to include or exclude in live folder (19)
-* .FavoriteShortcut ; (new in v8.7.1.93) shortcut (mouse or keyboard hotkey) to launch this favorite (20)
-* .FavoriteHotstring ; (new in v8.7.1.94) hotstring to launch this favorite and options, format: "trigger:options" (21)
-   ; options: "c" case sensitive (default off), "*" ending character not required (default off), "k" keep hotstring (default off)
-* .FavoriteFolderLiveSort ; two chars: sort order A or D and sort criteria 1 file name, 2 extension, 3 size or 4 modified date (22)
-* .FavoriteSoundLocation ; path and file of sound to play when launching the favorite (23)
-* .FavoriteDateCreated ; UTC date of creation of the favorite in QAP, in YYYYMMDDHH24MISS format (added in v9.1.x) (24)
-* .FavoriteDateModified ; UTC date of last modification of the favorite in QAP, in YYYYMMDDHH24MISS format (added in v9.1.x) (25)
-* .FavoriteUsageDb ; level of usage of this favorite (TBD - combo of occurrences in Recent Items and launches from QAP menu) (added in v9.2) (26)
-   ; (note: values updated in object model when loading the app, saved to ini file when saves favorites, or when exit if user never saved favorites)
-* .FavoriteFolderLiveHideIcons ; hide icons in live folders, default false (27)
-* .FavoriteFolderLiveShowHiddenSystem ; show hidden (+1) or system (+2) files in live folders, default 0+0 (28)
-* .blnFavoriteFolderLiveHideExtensions ; hide file extrension in live folders, default false (29)
+### Favorite Types objects (o_Favorites)
+* `o_Favorites := new Favorites` (replaces the former `g_arrFavoriteTypes`, `g_objFavoriteTypesLabels`, `g_objFavoriteTypesLocationLabels`, `g_objFavoriteTypesHelp`, `g_objFavoriteTypesShortNames`, etc.)
+* `o_Favorites.s_SA`: simple array of `Favorites.Type` objects, in the order above
+* `o_Favorites.s_saFavoriteTypesByName`: `Favorites.Type` objects by system name
+* `o_Favorites.GetFavoriteTypeObject(strTypeSystemName)`: returns the `Favorites.Type` object for this system name
+* `Favorites.Type` properties:
+  * `.strFavoriteTypeSystemName`
+  * `.strFavoriteTypeLabel` (with ampersand) / `.strFavoriteTypeLabelNoAmpersand`
+  * `.strFavoriteTypeShortName`
+  * `.strFavoriteTypeLocationLabel` / `.strFavoriteTypeLocationLabelNoAmpersand`
+  * `.strFavoriteTypeHelp`
 
-* .SubMenu ; when FavoriteType is "Menu" or "Group", menu object, not saved in ini file
-  * .SubMenu.MenuPath ; when FavoriteType is "Menu" or "Group", full path to the submenu (including localized main menu name, "Main > Sub1 > Sub2"), not saved in ini file
-  * .SubMenu.MenuType ; "Menu" or "Group" ("Menu" can include any type of favorite and submenus, "Group" can contain only some favorite types and no submenu)
-  * .SubMenu.MenuExternalPath ; path to external settings ini file
-(removed in v6.0.6 because should always be encoded : * .FavoriteFtpEncoding ; encoding of FTP username and password, 0 do not encode, 1 encode)
+## Favorite Object Model (Container.Item)
 
-### Favorite properties not saved
-* .FavoritePseudo ; for favorites in dynamic menus that are not "real" favorites and could not be edited if not found
+Since v10, a favorite is an instance of the class `Container.Item`, created with `new Container.Item(saFavorite, oParentMenu)` where `saFavorite` is the array of values read from one ini line (see below).
 
-### Favorites in QuickAccessPopup.ini
-* Section: [Favorites]
-* Name: FavoriteN= where N is a number starting at 1 (or more in an external menu) and necessarily consecutive (reading stops at first missing N)
-* One favorite line: infos delimited by | (pipe), real pipes replaced with escape code "С��" in ini file for all except 1, 7 and 8
-* Favorite line infos:
-  * 1 FavoriteType
-  * 2 FavoriteName
-  * 3 FavoriteLocation
-  * 4 FavoriteIconResource
-  * 5 FavoriteArguments
-  * 6 FavoriteAppWorkingDir
-  * 7 FavoriteWindowPosition
-  * X (REMOVED FavoriteHotkey)
-  * 8 FavoriteLaunchWith
-  * 9 FavoriteLoginName
-  * 10 FavoritePassword
-  * 11 FavoriteGroupSettings
-  * 12 FavoriteFtpEncoding
-  * 13 FavoriteElevate
-  * 14 FavoriteDisabled
-  * 15 FavoriteFolderLive
-  * 16 FavoriteFolderLiveDocuments
-  * 17 FavoriteFolderLiveColumns
-  * 18 FavoriteFolderLiveIncludeExclude
-  * 19 FavoriteFolderLiveExtensions
-  * 20 FavoriteShortcut
-  * 21 FavoriteHotstring
-  * 22 FavoriteFolderLiveSort
-  * 23 FavoriteSoundLocation
-  * 24 FavoriteDateCreated
-  * 25 FavoriteDateModified
-  * 26 FavoriteUsageDb
-  * 27 FavoriteFolderLiveShowIcons
-  * 28 FavoriteFolderLiveShowHiddenSystem
-  * 29 blnFavoriteFolderLiveShowExtensions
+All the favorite's properties are stored in the associative array `.AA` (for example `oItem.AA.strFavoriteName`). Empty values are not created in `.AA` (see `InsertItemValue()`). Property name prefixes indicate the value type: `str` string, `int` integer, `bln` boolean, `o` object, `sa` simple array, `aa` associative array.
+
+### Properties saved in the settings file
+The number at the end of each line is the field position in the ini line.
+
+* `.strFavoriteType`: see Favorite Types (1)
+* `.strFavoriteName`: display name of this menu item (2)
+  * for types QAP and Special, saved empty if the name is the default name (the name is retrieved in the current language when loading)
+  * names must be unique in a menu (duplicates found when loading are renamed with an error message)
+* `.strFavoriteLocation`: path, URL, snippet content, QAP feature code, Special Folder key, DOpus Layout pathname or menu path (without main menu, "> Sub1 > Sub2") for this menu item (3)
+  * for type Folder, the ending backslash is removed (for items saved before v10.5.3)
+  * can include placeholders like `{LOC}`, `{CUR_LOC}`, `{SEL_LOC}`, `{Clipboard}`, `{Input:prompt}` or `{Now:format}` (expanded when opening the favorite)
+* `.strFavoriteIconResource`: icon resource in format "iconfile,iconindex" or JLicons.dll icon name like "iconFolder" (4)
+* `.strFavoriteArguments`: command-line arguments (5)
+  * for containers (Menu, External, Task): menu icons size (0 default size, -1 inherited size, -2 no icon, else size in pixels)
+* `.strFavoriteAppWorkingDir`: application working directory or external menu settings file location (6)
+  * exception: Total Commander Hotlist target path
+* `.strFavoriteWindowPosition`: Boolean,MinMax,Left,Top,Width,Height,Delay,RestoreSide/Monitor (comma delimited) (7)
+  * 0 for use default / 1 for remember, -1 Minimized / 0 Normal / 1 Maximized, Left (X), Top (Y), Width, Height, Delay (default 200 ms)
+  * For DOpus or TC: L Left / R Right / For Explorer: 1 Primary / 2 Secondary...; for example: "1,0,100,50,640,480,200" or "0,,,,,,,L"
+* `.strFavoriteLaunchWith`: multi-purpose field depending on the favorite type (8)
+  * for type Application: activate existing instance if running when equals 1 (turned off if the application has arguments)
+  * for type Snippet: semi-colon separated values
+    * 1 boolean (true: send snippet to current application using macro mode / else paste as raw text)
+    * 2 string (prompt to display before pasting/launching the snippet)
+    * 3 boolean (true: snippet is encoded, EOL and Tab processed / else raw)
+    * 4 boolean (true: display snippet with fixed-font / else proportional font)
+    * 5 integer (snippet display font size)
+    * 6 boolean (never prompt)
+    * 7 boolean (expand user and environment variables, default false)
+  * for type QCE: semi-colon separated values
+    * 1 boolean (copy before)
+    * 2 boolean (paste after)
+    * 3 integer (copy before delay in seconds)
+  * for types Menu, External and Task: Adaptive menu (boolean)
+  * for type Text: grey out the text separator (1 or empty)
+  * for type Group: not used
+  * for all other types: executable to use to launch the document, URL or FTP site instead of the default executable
+* `.strFavoriteLoginName`: login name for FTP favorite (9)
+* `.strFavoritePassword`: password for FTP favorite (10)
+* `.strFavoriteGroupSettings`: comma separated values (11)
+  * for type Group:
+    * 1 boolean (replace existing Explorer windows if true, add to existing Explorer windows if false)
+    * 2 string (restore folders with "Windows Explorer" or "Other": Directory Opus, Total Commander or QAPconnect)
+    * 3 integer (delay in milliseconds to insert between each favorite to restore)
+    * 4 boolean (display group in a submenu)
+    * 5 boolean (open folders in tabs of a new window)
+  * for types Menu, External and Task (since v10.4.0.9.1): menu auto sort order (0 manual, 1 name, 2 last created, 3 last edit, 4 last used, 5 usage, reverse order if negative)
+  * for type External: the starting number of favorites in the external settings file (deprecated since v8.1.9.1) is not supported since v10.4 and is erased when loading
+  * note: the read-only status of an external menu is stored only in its own settings file under `[Global] MenuReadOnly=0/1`
+* `.blnFavoriteFtpEncoding`: encoding of FTP username and password, 0 do not encode, 1 encode (12)
+* `.blnFavoriteElevate`: elevate application, 0 do not elevate, 1 elevate (13)
+* `.intFavoriteDisabled`: enabled and visible (0), disabled and hidden (1), enabled but hidden in menu with shortcut/hotstring still active (-1); if this is a container, all its items are disabled or hidden (14)
+* `.intFavoriteFolderLiveLevels`: number of subfolders to include in submenu(s), 0 if not a Live Folder (15)
+* `.blnFavoriteFolderLiveDocuments`: if true, include documents in Live Folder (16)
+* `.intFavoriteFolderLiveColumns`: number of items per column in Live Folder menus, empty for no columns (17)
+* `.blnFavoriteFolderLiveIncludeExclude`: if true include extensions in `strFavoriteFolderLiveExtensions`, if false exclude them (18)
+* `.strFavoriteFolderLiveExtensions`: extensions of files to include or exclude in Live Folder (19)
+* `.strFavoriteShortcut`: shortcut (mouse or keyboard hotkey, AHK syntax) to launch this favorite (new in v8.7.1.93) (20)
+* `.strFavoriteHotstring`: hotstring to launch this favorite, in AHK format ":options:trigger" (changed in v8.7.1.96) (21)
+  * see [Hotkeys](Object-Model---Hotkeys) for options
+* `.strFavoriteFolderLiveSort`: two chars, sort order A or D and sort criteria 1 file name, 2 extension, 3 size or 4 modified date (22)
+* `.strFavoriteSoundLocation`: path and file of sound to play when launching the favorite (23)
+* `.strFavoriteDateCreated`: UTC date of creation of the favorite in QAP, in YYYYMMDDHH24MISS format, current UTC date if empty (added in v9.1.x) (24)
+* `.strFavoriteDateModified`: UTC date of last modification of the favorite in QAP, in YYYYMMDDHH24MISS format, current UTC date if empty (added in v9.1.x) (25)
+* `.intFavoriteUsageDb`: usage (popularity) index of this favorite from the usage database (added in v9.2; loaded only if the usage database is enabled since v11.6) (26)
+  * values updated in the object model when loading the app, saved to the ini file when favorites are saved
+* `.blnFavoriteFolderLiveHideIcons`: hide icons in Live Folders, default false (27)
+* `.blnFavoriteFolderLiveShowHidden` and `.blnFavoriteFolderLiveShowSystem`: show hidden or system files in Live Folders, default false; saved as one integer: hidden (+1) + system (+2) (28)
+* `.blnFavoriteFolderLiveHideExtensions`: hide file extensions in Live Folders, default false (29)
+* `.intFavoriteOpenSubFolder`: folder to open, 0 the folder itself, else the most recently (+) or least recently (-) 1 created, 2 modified or 3 accessed subfolder (30)
+* `.blnFavoriteFolderLiveRefreshManual`: refresh this Live Folder only when using the "Refresh Live Folders" command (31)
+* `.strFavoriteGroupRestoreOptions`: semi-colon separated values for group members options, empty if not in a group (32)
+  * 1 integer (additional delay after launching this member, in ms)
+  * 2 boolean (wait for program to finish, for applications only)
+  * 3 boolean (stop if the app returns an error)
+  * 4 boolean (launch minimized)
+* `.intFavoriteFolderLiveIconsSize`: icons size in Live Folders (same values as the menu icons size in field 5) (33)
+* `.blnFavoriteFolderLiveExcludeFolders`: exclude folders in Live Folders (34)
+* `.blnFavoriteDebug`: display the favorite's command instead of launching it (35)
+* `.blnFavoriteAutoExec`: launch favorite or group at startup (36)
+* `.blnReopenAfterLaunchingItem`: for containers (Menu, Group, External, Task), reopen this menu after launching items (37)
+* `.strAdaptiveMenuConditions`: for items in an adaptive menu, pipe-separated list of conditions (38)
+  * the item is shown only if one condition matches the target window (or the parent window of a dialog box)
+  * each condition is a substring matched against the window title, class and process name, or only one of them with the prefixes "title:", "class:" or "process:" (see `MeetConditions()`)
+* Task properties: for type Task only, pipe-separated sub-values in a fixed order (future values added at the end) (39)
+  * 1 `.strTaskStartDate`: start date and time (local time, YYYYMMDDHH24MISS)
+  * 2 `.strTaskDueDate`: due date and time (local time, YYYYMMDDHH24MISS; a time of 000000 means the end of the due day)
+  * 3 `.strTaskStatus`: "Upcoming", "InProgress", "Overdue", "Done" or "Abandoned"; Done and Abandoned are set by the user, the other statuses are updated automatically according to the dates (see `UpdateTaskStatus()`)
+  * 4 `.strTaskCategory`: category (free text, "|" not allowed)
+  * 5 `.strTaskEndDate`: date and time when the task was set as Done or Abandoned
+* `.strFavoriteNotes`: multi-line notes for all favorite types, included in search; end-of-lines, tabs and backticks are encoded as in snippets (40)
+
+### Container links (not saved)
+* `.oParentMenu`: `Container` object of the menu containing this item
+* `.oSubMenu`: for containers (Menu, Group, External, Task), the `Container` object of the submenu (see [Menus and groups](Object-Model---Menus-and-groups))
+* `.oGroupSubMenu`: for groups displayed in a submenu, a copy of the group as a regular menu
+
+### Other properties not saved
+* `.blnFavoritePseudo`: for favorites in dynamic menus that are not "real" favorites and could not be edited if not found
+* `.strFavoriteDateLastUsed`: date (local, not UTC) of last launch of this favorite from the QAP menu, from the usage database
+* Snippet options extracted from `.strFavoriteLaunchWith`: `.blnSnippetMacroMode`, `.strSnippetPrompt`, `.blnSnippetNeverPrompt`, `.blnSnippetExpandEnvVars`
+* QCE options extracted from `.strFavoriteLaunchWith`: `.blnQCECommandCopyBefore`, `.blnQCECommandPasteAfter`, `.intQCECommandCopyBeforeSeconds`
+* `.aaTemp` (outside `.AA`): temporary values used while opening a favorite (for example `.aaTemp.saFavoriteWindowPosition`, `.aaTemp.strLocationWithPlaceholders`)
+
+### Main methods
+* `BackupItem()`, `IsContainer()`, `IsSeparator()`
+* `OpenFavorite()` and the opening methods it calls: `OpenFolder()`, `OpenGroup()`, `PasteSnippet()`, `LaunchApplication()`, `LaunchWindowsApp()`, `ActivateRunningApplication()`, `NavigateFullLocation()`, `LaunchFullLocation()`, `SetWindowPosition()`, `OpenFavoritePlaySound()`, etc.
+* `GetDefaultIcon4Type()`, `GetItemTypeLabelForList()`, `GetUniqueName()`
+* `UpdateMenusPathAndLocation()`: update the paths of a container and its items when moved or copied
+* Usage database: `CollectUsageDb()`, `GetUsageDbFavoriteUsage()`, `GetUsageDbFavoriteDateLastUsed()`
+* Gui: `LoadLineInGui()`, `GetGuiLineValues()`, `GetHotkeyColumnContent()`
+* Search and replace: `SearchAndReplaceFound()`, `SearchAndReplaceExecute()`
+* Checks: `LocationBroken()`, `LinkBroken()`, `FavoriteIsNotEditable()`, `FileExistIfMust()`
+
+### Removed properties
+* `FavoriteHotkey`: replaced by `strFavoriteShortcut` in v8.7.1.93 (its field was removed from the ini line)
+* `FavoriteFtpEncoding` as a user option: removed in v6.0.6 because always encoded (field 12 is kept)
+
+## Favorites in QuickAccessPopup.ini
+* The settings file is encoded in UTF-16 LE
+* Section: `[Favorites]` (the previous content is kept in section `[Favorites-Backup]` when favorites are saved)
+* Name: `FavoriteN=` where N is a number starting at 1 (or more in an external menu) and necessarily consecutive (reading stops at the first missing N)
+* Containers: a favorite of type Menu, Group, Task or External starts a container; an item of type Z ends it (the content of External menus is saved in their own settings file)
+* One favorite line: 40 values, each followed by a `|` (pipe); lines saved by older versions can have fewer values
+* Real pipes are replaced with the escape code `Ð¡þ€` (`g_strEscapePipe`) in fields 2, 3, 5, 6, 9, 10, 21, 23, 38, 39 (including the pipes between task sub-values) and 40
+* Favorite line fields:
+  * 1 strFavoriteType
+  * 2 strFavoriteName
+  * 3 strFavoriteLocation
+  * 4 strFavoriteIconResource
+  * 5 strFavoriteArguments
+  * 6 strFavoriteAppWorkingDir
+  * 7 strFavoriteWindowPosition
+  * 8 strFavoriteLaunchWith
+  * 9 strFavoriteLoginName
+  * 10 strFavoritePassword
+  * 11 strFavoriteGroupSettings
+  * 12 blnFavoriteFtpEncoding
+  * 13 blnFavoriteElevate
+  * 14 intFavoriteDisabled
+  * 15 intFavoriteFolderLiveLevels
+  * 16 blnFavoriteFolderLiveDocuments
+  * 17 intFavoriteFolderLiveColumns
+  * 18 blnFavoriteFolderLiveIncludeExclude
+  * 19 strFavoriteFolderLiveExtensions
+  * 20 strFavoriteShortcut
+  * 21 strFavoriteHotstring
+  * 22 strFavoriteFolderLiveSort
+  * 23 strFavoriteSoundLocation
+  * 24 strFavoriteDateCreated
+  * 25 strFavoriteDateModified
+  * 26 intFavoriteUsageDb
+  * 27 blnFavoriteFolderLiveHideIcons
+  * 28 blnFavoriteFolderLiveShowHidden (+1) + blnFavoriteFolderLiveShowSystem (+2)
+  * 29 blnFavoriteFolderLiveHideExtensions
+  * 30 intFavoriteOpenSubFolder
+  * 31 blnFavoriteFolderLiveRefreshManual
+  * 32 strFavoriteGroupRestoreOptions
+  * 33 intFavoriteFolderLiveIconsSize
+  * 34 blnFavoriteFolderLiveExcludeFolders
+  * 35 blnFavoriteDebug
+  * 36 blnFavoriteAutoExec
+  * 37 blnReopenAfterLaunchingItem
+  * 38 strAdaptiveMenuConditions
+  * 39 Task properties (strTaskStartDate|strTaskDueDate|strTaskStatus|strTaskCategory|strTaskEndDate)
+  * 40 strFavoriteNotes
 
 Example:
 ```
 [Favorites]
-Favorite1=FavoriteType|FavoriteName|FavoriteLocation|FavoriteIconResource|FavoriteArguments|FavoriteAppWorkingDir|FavoriteWindowPosition|FavoriteLaunchWith|FavoriteLoginName|FavoritePassword|FavoriteGroupSettings
-Favorite2=Folder|Windows|C:\Windows|C:\Windows\System32\shell32.dll,298|||||||
-Favorite3=...
+Favorite1=Menu|My menu|> My menu|iconSubmenu||||||||||||||||||||20261201143000|20261201143000||||||||||||||||
+Favorite2=Folder|Windows|C:\Windows|iconFolder|||0,,,,,,|||||||||||||||||20261201143000|20261201143000||||||||||||||||
+Favorite3=Z
+Favorite4=...
 ```
