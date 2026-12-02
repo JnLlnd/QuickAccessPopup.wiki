@@ -5,4 +5,4 @@
 * [Containers](Object-Model---Containers) (2026-12-02, QAP v12.4.9)
 * [Special Folders](Object-Model---Special-Folders) (2026-12-02, QAP v12.4.9)
 * [QAP Features](Object-Model---QAP-Features) (2026-12-02, QAP v12.4.9)
-* [Hotkeys](Object-Model---Hotkeys) (2018-02-05, QAP v8.7.1.94 beta)
+* [Hotkeys](Object-Model---Hotkeys) (2026-12-02, QAP v12.4.9)

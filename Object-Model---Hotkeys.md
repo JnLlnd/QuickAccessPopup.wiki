@@ -1,58 +1,96 @@
-## Shortcuts (Hotkeys) and Hotstrings
+# Object Model - Hotkeys (Shortcuts and Hotstrings)
 
-(this page has not been updated for QAP v10 yet)
+(updated for QAP v12.4.9 — see `class Triggers` and `Container.BuildMenu()` in `QuickAccessPopup.ahk`)
 
-Hotkeys (or shortcuts) are keyboard, mouse or joystick shortcuts supported by AutoHotkey. The hotkey syntax is described here http://ahkscript.org/docs/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the string "None".
+QAP uses three kinds of triggers:
+* **Popup menu hotkeys**: mouse or keyboard hotkeys opening the QAP menu or the Alternative menu
+* **Shortcuts**: mouse or keyboard hotkeys launching a favorite
+* **Hotstrings**: typed strings launching a favorite
 
-Hotstrings are strings that can trigger a favorite. It is similar to the Hotstrings in AHK (described here https://autohotkey.com/docs/Hotstrings.htm). However, QAP is managing hostrings it own way (see below).
+Hotkeys (or shortcuts) are keyboard, mouse or joystick shortcuts supported by AutoHotkey, using the AutoHotkey hotkey syntax (see https://www.autohotkey.com/docs/v1/Hotkeys.htm#Symbols). In QAP, the absence of hotkey is represented by an empty string or the internal code "None" (not localized; see `HasShortcut()`). Hotstrings use the AutoHotkey hotstring syntax (see https://www.autohotkey.com/docs/v1/Hotstrings.htm), but QAP creates them dynamically with the `Hotstring()` function.
 
-## Shortcuts (Hotkeys) for versions from v8.7.1.93
+## Popup menu hotkeys (o_PopupHotkeys)
+* `o_PopupHotkeys := new Triggers.PopupHotkeys` (replaces `g_arrPopupHotkeys` and related arrays)
+* `o_PopupHotkeys.SA`: array of 4 `Triggers.PopupHotkeys.PopupHotkey` objects
+* `o_PopupHotkeys.aaPopupHotkeysByNames`: index of these objects by internal name
+* Methods: `EnablePopupHotkeys()`, `BackupPopupHotkeys()` (when opening Options), `RestorePopupHotkeys()` (when cancelling Options changes)
 
-In QAP, each favorite in the [Favorites] section can be associated to a shortcut (hotkey). All types of favorites can be associated to a shortcut (except when inside a group). Shortcuts can be associated to favorites in Shared menus but if the same shortcut is used in more than one favorite, only the last favorite shortcut will remain active.
+| # | Internal name (ini value name) | Default | Action |
+|---|---|---|---|
+| 1 | NavigateOrLaunchHotkeyMouse | `MButton` (middle mouse button) | open the QAP menu |
+| 2 | NavigateOrLaunchHotkeyKeyboard | `#W` (Win+W) | open the QAP menu |
+| 3 | AlternativeHotkeyMouse | `+MButton` (Shift+middle mouse button) | open the Alternative menu |
+| 4 | AlternativeHotkeyKeyboard | `+#W` (Shift+Win+W) | open the Alternative menu |
 
-When a shortcut is activated, QAP will retrieve its associated favorite and will use the options (arguments, working directory, window options, etc.) as stated in this favorite object.
+* Saved in the `[Global]` section of the settings file (like `NavigateOrLaunchHotkeyKeyboard=#W`)
+* The QAP menu hotkeys (1 and 2) are created with two variants: first under `Hotkey, If, CanNavigate(A_ThisHotkey)` (the menu navigates in the target window: Explorer, dialog box or console), then under `Hotkey, If, CanLaunch(A_ThisHotkey)` (the menu launches favorites); "if more than one variant of a hotkey is eligible to fire, only the one created earliest will fire"
+* `Triggers.PopupHotkeys.PopupHotkey` object:
+  * `.P_strAhkHotkey`: property, the hotkey in AHK syntax; setting it updates `.AA.strPopupHotkeyText` and `.AA.strPopupHotkeyTextShort`
+  * `.AA.strPopupHotkeyInternalName`, `.AA.strPopupHotkeyDefault`, `.AA.strPopupHotkeyPrevious` (backup), `.AA.strPopupHotkeyLocalizedName`, `.AA.strPopupHotkeyLocalizedDescription`
+  * `EnableHotkey(strActionType, strTriggerType)`: disable the previous hotkey and enable the new one with the label `[Navigate|Launch|Alternative]Hotkey[Mouse|Keyboard]`
 
-### Favorites by Shortcut Objects (g_objFavoritesObjectsByShortcut) definition:
-  * Key: shortcut (hotkey) in AHK syntax
-  * Value:  favorite object
+### Exclusion lists
+* Mouse trigger exclusion list (Options, Popup menu): `[Global] ExclusionMouseList` (pipe-separated conditions, see `MeetConditions()` in [Containers](Object-Model---Containers)) and `ExclusionMouseListWhitelist` (0 blocked list, 1 approved list)
+  * conditions prefixed with "\*" also apply to the dialog boxes of these applications (see `Settings.IniValueExclusionMouseList.SplitExclusionList()`, which splits the list in `.strExclusionMouseListApp` and `.strExclusionMouseListDialog`)
+* Keyboard triggers and shortcuts exclusion list (Options, Advanced launch): `[Global] HotkeyTriggerExclusionList` and `HotkeyTriggerExclusionListWhitelist`, checked by `CanHotkeyTrigger()`
 
-## Hotstrings for versions from v8.7.1.94
+## Shortcuts (since v8.7.1.93)
+* Each favorite can have a shortcut, saved in field 20 of the favorite line (`strFavoriteShortcut`, see [Favorites](Object-Model---Favorites)), in AHK syntax (like `+^s`)
+* Shortcuts are enabled when the menu is built (`Container.BuildMenu()`), under `Hotkey, If, CanHotkeyTrigger()`, with the label `OpenFavoriteFromShortcut`
+* Shortcuts and hotstrings of hidden favorites (`intFavoriteDisabled` -1) stay active; they are not enabled for items skipped by `Container.GetMenuItemDisplay()` when the menu is built: disabled favorites (1), completed tasks when they are hidden and items of an adaptive menu whose conditions are not met (see [Containers](Object-Model---Containers))
+* Shortcuts can be used in Shared menus, but if the same shortcut is used in more than one favorite, only the last favorite shortcut remains active
+* When a shortcut is activated, QAP retrieves its favorite object and uses its options (arguments, working directory, window options, etc.)
+* QAP features have a default shortcut (see `strDefaultShortcut` in [QAP Features](Object-Model---QAP-Features)), proposed when adding the QAP feature favorite if this shortcut is not already used
+* Shortcuts and hotstrings are displayed in the menu after the favorite name (see `MenuNameReminder()`)
 
-In the settings file, hotstrings are saved in the [Favorites] section at position #21 with the format "trigger:options". The absence of hotkey is represented by an empty string.
+### Favorites by shortcut (g_aaItemsByShortcut)
+* Replaces `g_objFavoritesObjectsByShortcut`
+* Key: shortcut in AHK syntax (concatenated with "" to keep the text format of keys like "+1")
+* Value: favorite object (`Container.Item`)
 
-Valid chars in hotstrings are: letters (a-z), numbers (0-9) and these symbols: # $ % & * + < = > @ ^ _ ` | ~
+## Hotstrings (since v8.7.1.94)
+* Each favorite can have a hotstring, saved in field 21 of the favorite line (`strFavoriteHotstring`) in the AHK format `:options:trigger` (since v8.7.1.96; was `trigger:options` in v8.7.1.94 and v8.7.1.95)
+* `SplitHotstring()`, `GetHotstringTrigger()` and `GetHotstringOptions()` split the hotstring; `GetHotstringOptionsLong()` returns the options as localized text
+* Hotstrings are enabled when the menu is built, with `Hotstring(PrepareHotstringForFunction(...), "OpenFavoriteFromHotstring", "On")`
+  * `PrepareHotstringForFunction()` inserts before the favorite's options the options `X` (execute, `g_strHotstringOptionsExecute`) and `SEK` (`g_strHotstringOptionsKeyboardDelay`) followed by the keyboard delay from Options (`[Global] HotstringsDefaultKeyboardDelay`, default 10), like `:XSEK10C:trigger`
+* Default options for new hotstrings: `[Global] HotstringsDefaultOptions`
 
-Options for hotstrings (after the ":" in the favorotes settings) are "k" (Keep hotstring - do not delete the typed trigger), "c" (Case sensitive) and "*" (Wait ending key - the triggered favorite is launched only after one of these ending kleys is pressed: - ( ) ' : ; " / , . ? ! [ ] { } \ Enter and Space. All options are false by default.
+### Hotstring options
 
-### Favorites by Hotstrings Objects (g_objFavoritesObjectsByHotstring) definition:
-  * This object is created using the "Scripting.Dictionary" COM object in order to support case sensitive keys
-  * Key: hotstring in the format "trigger:options"
-  * Value: favorite object
+| Option | Meaning |
+|---|---|
+| `C` | case sensitive (`C1` from v8.9 beta to v9.0.2 is still supported) |
+| `?` | expand inside words |
+| `B0` | keep the hotstring (do not delete the typed trigger) |
+| `*` | do not wait for an ending key (the favorite is launched as soon as the trigger is typed) |
+| `O` | omit the ending character |
 
-## Hotkeys for versions from v8.1 to v8.7.1.1
+### Favorites by hotstring (g_dicItemsByHotstring)
+* Replaces `g_objFavoritesObjectsByHotstring`
+* Created with the `Scripting.Dictionary` COM object to support case sensitive keys
+* Key: hotstring in the format `:options:trigger`
+* Value: favorite object (`Container.Item`)
 
-In QAP, each location pointed by a favorite can be associated to a hotkey. All types of favorites can be associated to a hotkey (except when inside a group). Hotkeys can be linked to favorites in Shared menus but these shortcuts are local to the user (not part of the Shared menu external file).
+## Alternative menu hotkeys
+* Each Alternative menu feature can have its own hotkey, saved in the section `[AlternativeMenuHotkeys]` with the QAP Feature code as key, and a keyboard modifier, saved in the section `[AlternativeMenuModifiers]` (see [QAP Features](Object-Model---QAP-Features))
 
-Hotkeys are associated to the combination of favorite name and favorite location in the format "name|location" (note: in the case of favorites of type QAP features, the favorite name is empty as in the in file, not as in the favorites objects). There is a one-to-one relation between hotkeys and name|locations. While this should not be common, if more than one favorite have the same name and point to the same location they will share the same hotkey, based on this name|location combination. When a hotkey is changed, it is changed for all favorites associated to this name|location combination.
+## Hotkey utilities
+### Triggers.HotkeyParts
+Splits a hotkey in its parts and returns its text (replaces `SplitHotkey()`):
+* `new Triggers.HotkeyParts(strHotkey)`
+* `.strModifiers`: modifier part (like "!" for Alt+Q or Alt+MButton, can include "<" or ">" for left or right modifiers)
+* `.strKey`: keyboard key (like "Q" for Alt+Q), empty if the hotkey is a mouse button
+* `.strMouseButton`: mouse button (like "MButton" for Alt+MButton), empty if the hotkey is a keyboard key; "None" if there is no hotkey
+* `Hotkey2Text(blnShort := false)`: localized text of the hotkey, in long or short format (like "Shift+Ctrl+S")
 
-When a favorite name or location is changed, the hotkey for this name|favorite combination will be linked to the new name|location. If there are other favorites with the same name|location combination, their hotkey will be changed to "None".
+### Triggers.MouseButtons (o_MouseButtons)
+* `o_MouseButtons := new Triggers.MouseButtons`
+* Mouse buttons internal names: None, LButton, MButton, RButton, XButton1, XButton2, WheelUp, WheelDown, WheelLeft, WheelRight
+* `.SA`: array of `Triggers.MouseButtons.MouseButton` objects (`.strInternalName`, `.strLocalizedName`, `.strLocalizedNameShort`)
+* `.aaMouseButtonInternalNames` and `.aaMouseButtonLocalizedNames`: indexes of buttons by name
+* Methods: `GetMouseButtonInternal4LocalizedName()`, `GetMouseButtonLocalized4InternalName()`, `IsMouseButton()`, `GetDropDownList()`
 
-When a hotkey is activated, QAP will look for the first favorite with the name|location combination linked to this hotkey (starting from Main menu) and will use the options (arguments, working directory, window options, etc.) as stated in this favorite object. This means that hotkeys for "two favorites with the same name|location but with different favorite options" will not be supported (in fact, the second favorite options will not be callable from a hotkey until its name is made unique).
-
-### Hotkeys by Name|Location Objects (g_objHotkeysByNameLocation) definition:
-  * Key: favorite name|favorite location (concatenated, with "|" pipe separator; name is empty for QAP features)
-  * Value: hotkey
-
-## Hotkeys for versions prior to v8.1
-
-In QAP, each location pointed by a favorite can be associated to a hotkey. All types of favorites can be associated to a hotkey (except when inside a group).
-
-There is a one-to-one relation between hotkeys and locations. While this should not be common, if more than one favorite point to the same location they will share the same hotkey, based on this location. When a location hotkey is changed, it is changed for all favorites pointing to this location.
-
-When a favorite location is changed, the hotkey for this favorite will be linked to the new location. If other favorites point to the old location, their hotkey will be changed to "None".
-
-When a hotkey is activated, QAP will look for the first favorite pointing to the location linked to this hotkey (starting from Main menu) and will use the options (arguments, working directory, window options, etc.) as stated in this favorite object. This means that hotkeys for "two favorites for the same location with different favorite options" will not be supported (in fact, the second favorite options will be ignored when activated fro a hotkey).
-
-### Hotkeys by Location Objects (g_objHotkeysByLocation) definition:
-  * Key: favorite location
-  * Value: hotkey
+## History
+* Before v8.1: hotkeys were associated to favorite locations (`g_objHotkeysByLocation`); favorites with the same location shared the same hotkey
+* From v8.1 to v8.7.1.1: hotkeys were associated to the combination "name|location" (`g_objHotkeysByNameLocation`), saved apart from the favorites
+* Since v8.7.1.93: shortcuts are saved in each favorite (field 20); hotstrings added in v8.7.1.94 (field 21)
