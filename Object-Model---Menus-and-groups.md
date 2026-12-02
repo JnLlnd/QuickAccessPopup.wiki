@@ -1,6 +1,14 @@
 ## Menus and Groups
 
-(this page has not been updated for QAP v10 yet)
+(this page has not been updated for QAP v10 yet.)
+
+### Notes for a future update
+* use Container object for search result with additional fields:
+  * .strMenuPath resued for search filter
+  * .blnFavoritesListFilterExtended for extended search
+  * .oStartingMenu for root of search
+  * .intLastSearchPosition to remember position in search result when using prev/next arrows
+  * .intSearchPositionBeforeEdit to restore position after edited favorite is saved or canceled
 
 ### Menus and Groups in QuickAccessPopup.ini
 * Inserted in Favorites (FavoriteN) with the FavoriteType "Menu", "Group" or "External"
