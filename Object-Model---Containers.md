@@ -96,7 +96,7 @@ new Container(strType, strContainerName, intAutoSort := 0, oParentMenu := "", st
 * Containers are saved in the `[Favorites]` section, inserted in the favorites (`FavoriteN=`):
   * Start: a favorite of type "Menu", "Group", "Task" or "External" starts a new container under the current container
   * End: a favorite of type "Z" ends the container and returns to the parent container
-* The properties of a container are saved in its item (the favorite starting the container): name (2), menu path in location (3, without main menu, like "> Sub1 > Sub2"), icon (4), menu icons size (5), external settings file path (6), adaptive menu (8), group settings or auto sort order (11), reopen after launching item (37) and task properties (39) (see [Favorites](Object-Model---Favorites))
+* The properties of a container are saved in its item (the favorite starting the container): name (2), menu path in location (3, without main menu, like "> Sub1 > Sub2"), icon (4), menu icons size (5), external settings file path (6), adaptive menu (8), group settings or auto sort order (11), reopen after launching item (37), task properties (39) and notes (40) (see [Favorites](Object-Model---Favorites))
 * External menus: only the item of type "External" is saved in the main settings file; the content of the menu is saved in the external settings file, starting at `Favorite1` (since v8.1.9.1) and ending with a "Z" item
 
 Example:

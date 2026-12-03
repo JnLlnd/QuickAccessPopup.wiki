@@ -108,7 +108,7 @@ The number at the end of each line is the field position in the ini line.
 * `.blnFavoriteFolderLiveDocuments`: if true, include documents in Live Folder (16)
 * `.intFavoriteFolderLiveColumns`: number of items per column in Live Folder menus, empty for no columns (17)
 * `.blnFavoriteFolderLiveIncludeExclude`: if true include extensions in `strFavoriteFolderLiveExtensions`, if false exclude them (18)
-* `.strFavoriteFolderLiveExtensions`: extensions of files to include or exclude in Live Folder (19)
+* `.strFavoriteFolderLiveExtensions`: extensions of files to include or exclude in Live Folder (can be wildcards or a regex) (19)
 * `.strFavoriteShortcut`: shortcut (mouse or keyboard hotkey, AHK syntax) to launch this favorite (new in v8.7.1.93) (20)
 * `.strFavoriteHotstring`: hotstring to launch this favorite, in AHK format ":options:trigger" (changed in v8.7.1.96) (21)
   * see [Hotkeys](Object-Model---Hotkeys) for options
@@ -131,16 +131,16 @@ The number at the end of each line is the field position in the ini line.
 * `.intFavoriteFolderLiveIconsSize`: icons size in Live Folders (same values as the menu icons size in field 5) (33)
 * `.blnFavoriteFolderLiveExcludeFolders`: exclude folders in Live Folders (34)
 * `.blnFavoriteDebug`: display the favorite's command instead of launching it (35)
-* `.blnFavoriteAutoExec`: launch favorite or group at startup (36)
+* `.blnFavoriteAutoExec`: launch favorite or group at QAP startup (36)
 * `.blnReopenAfterLaunchingItem`: for containers (Menu, Group, External, Task), reopen this menu after launching items (37)
 * `.strAdaptiveMenuConditions`: for items in an adaptive menu, pipe-separated list of conditions (38)
   * the item is shown only if one condition matches the target window (or the parent window of a dialog box)
   * each condition is a substring matched against the window title, class and process name, or only one of them with the prefixes "title:", "class:" or "process:" (see `MeetConditions()`)
-* Task properties: for type Task only, pipe-separated sub-values in a fixed order (future values added at the end) (39)
+* Task properties: for type Task only, semi-colon separated sub-values in a fixed order (future values added at the end) (39)
   * 1 `.strTaskStartDate`: start date and time (local time, YYYYMMDDHH24MISS)
   * 2 `.strTaskDueDate`: due date and time (local time, YYYYMMDDHH24MISS; a time of 000000 means the end of the due day)
   * 3 `.strTaskStatus`: "Upcoming", "InProgress", "Overdue", "Done" or "Abandoned"; Done and Abandoned are set by the user, the other statuses are updated automatically according to the dates (see `UpdateTaskStatus()`)
-  * 4 `.strTaskCategory`: category (free text, "|" not allowed)
+  * 4 `.strTaskCategory`: category (free text, "|" and ";" not allowed)
   * 5 `.strTaskEndDate`: date and time when the task was set as Done or Abandoned
 * `.strFavoriteNotes`: multi-line notes for all favorite types, included in search; end-of-lines, tabs and backticks are encoded as in snippets (40)
 
@@ -176,7 +176,7 @@ The number at the end of each line is the field position in the ini line.
 * Name: `FavoriteN=` where N is a number starting at 1 (or more in an external menu) and necessarily consecutive (reading stops at the first missing N)
 * Containers: a favorite of type Menu, Group, Task or External starts a container; an item of type Z ends it (the content of External menus is saved in their own settings file)
 * One favorite line: 40 values, each followed by a `|` (pipe); lines saved by older versions can have fewer values
-* Real pipes are replaced with the escape code `Ð¡þ€` (`g_strEscapePipe`) in fields 2, 3, 5, 6, 9, 10, 21, 23, 38, 39 (including the pipes between task sub-values) and 40
+* Real pipes are replaced with the escape code `Ð¡þ€` (`g_strEscapePipe`) in fields 2, 3, 5, 6, 9, 10, 21, 23, 38 and 40 (not in field 39, where "|" is not allowed)
 * Favorite line fields:
   * 1 strFavoriteType
   * 2 strFavoriteName
@@ -216,7 +216,7 @@ The number at the end of each line is the field position in the ini line.
   * 36 blnFavoriteAutoExec
   * 37 blnReopenAfterLaunchingItem
   * 38 strAdaptiveMenuConditions
-  * 39 Task properties (strTaskStartDate|strTaskDueDate|strTaskStatus|strTaskCategory|strTaskEndDate)
+  * 39 Task properties (strTaskStartDate;strTaskDueDate;strTaskStatus;strTaskCategory;strTaskEndDate)
   * 40 strFavoriteNotes
 
 Example:
