@@ -222,7 +222,7 @@ Saved in `[AlternativeMenuModifiers]`: one value per keyboard modifier (`ShiftLe
 | `EnableFavoriteDebugOption` | 0 | show the "Debug" checkbox in the favorites Basic Settings tab |
 | `KeepExtensionInShortName` | 0 | keep the file extension when getting the short name from a document or application location |
 | `SendToConsoleWithAlt` | 1 | send ANSI characters to console windows with Alt+0nnn codes |
-| `DoNotLaunchQCEReceiver` | 0 | do not launch the Quick Clipboard Editor receiver |
+| `DoNotLaunchQCEReceiver` | 0 | do not launch the Quick Clipboard Editor Receiver Lite (see [QCE Commands](Object-Model---QCE-Commands)) |
 | `blnCustomizeCheckboxes` | 0 | show checkboxes in the Customize window list |
 | `ExternalMenusCataloguePath` | (empty) | root folder of the shared menus catalogue |
 | `WaitDelayInSnippet` | `40\|80\|180\|150` | four delays when pasting a snippet (ms) |

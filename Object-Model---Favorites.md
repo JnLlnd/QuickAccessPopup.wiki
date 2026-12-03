@@ -26,7 +26,7 @@ Favorite types are stored in the settings file (field 1) using these system name
 | 15 | External | Shared menu stored in an external settings file (container) |
 | 16 | Text | Text menu separator (label) |
 | 17 | WindowsApp | Universal Windows Application (UWP) |
-| 18 | QCE | Quick Clipboard Editor command |
+| 18 | QCE | Quick Clipboard Editor command (see [QCE Commands](Object-Model---QCE-Commands)) |
 
 Also, in the settings file only:
 * Z (end of a container: menu, group, task or external menu)
