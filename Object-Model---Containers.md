@@ -33,7 +33,7 @@ new Container(strType, strContainerName, intAutoSort := 0, oParentMenu := "", st
 ### Container types (.AA.strMenuType)
 * "Menu": can include any type of favorite and submenus (also used for dynamic menus and Live Folder menus)
 * "Group": can contain only some favorite types and no submenu; launches all its items
-* "Task": like a menu, with task properties; the task properties (`strTask*`) are stored only in the `Container.Item` of the task (use `GetContainerItem()` to access them from the container)
+* "Task": like a menu, with task properties; the task properties (`strTask*`) are stored only in the `Container.Item` of the task (use `GetContainerItem()` to access them from the container); see [Tasks](Object-Model---Tasks)
 * "External": shared menu loaded from an external settings file; can include any type of favorite and submenus
 * "Search": search result for the Customize window or Quick Launch (not saved, no parent menu)
 
@@ -147,7 +147,7 @@ LastModifiedFromSystem=1
 * "Hidden": item not displayed but with shortcut and hotstring active (`intFavoriteDisabled` -1)
 * "Show": item displayed in the menu
 
-Task items are displayed with their dates (see `TaskNameWithDates()` and `FormatTaskDateTime()`).
+Task items are displayed with their dates (see `TaskNameWithDates()` and `FormatTaskDateTime()` in [Tasks](Object-Model---Tasks)).
 
 ## Main methods
 * Loading: `LoadFavoritesFromIniFile()` (recursive, returns "EOM" end of menu or "EOF" unexpected end of file), `LoadFavoritesFromTable()`, `LoadTCFavoritesFromIniFile()`, `LoadDirectoryOpusFavoritesFromXML()`, `LoadDirectoryOpusLayoutsFromXML()`, `LoadSearchResult()`

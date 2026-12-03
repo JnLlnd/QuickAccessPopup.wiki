@@ -111,7 +111,7 @@ The option "Run at startup" is not saved in the settings file (shortcut in the W
 | `NbLastActions` | 10 | number of items in the Repeat Last Actions menu |
 | `AddCustomizeThisMenu` | 1 | add "Customize this menu" at the bottom of menus |
 | `AddCloseToDynamicMenus` | 1 | add "Close this menu" at the bottom of menus |
-| `TasksHideCompleted` | 1 | hide completed tasks (Done or Abandoned) in menus |
+| `TasksHideCompleted` | 1 | hide completed tasks (Done or Abandoned) in menus (see [Tasks](Object-Model---Tasks)) |
 | `TasksAddDate` | 1 | add dates to task names in menus |
 | `TasksDateFormat` | `ShortDate` | tasks date format: `ShortDate`, `LongDate` or a custom format |
 | `TasksAddTime` | 0 | add time to task dates |

@@ -18,7 +18,7 @@ Favorite types are stored in the settings file (field 1) using these system name
 | 7 | QAP | QAP feature (location is the QAP feature code, like `{Settings}`) |
 | 8 | Menu | Submenu (container) |
 | 9 | Group | Group of favorites launched together (container) |
-| 10 | Task | Task menu (container with task properties, see field 39) |
+| 10 | Task | Task menu (container with task properties, see field 39 and [Tasks](Object-Model---Tasks)) |
 | 11 | X | Menu separator (line) |
 | 12 | K | Menu column break |
 | 13 | B | Back to parent menu (virtual favorite, deprecated since v10) |
