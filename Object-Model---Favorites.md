@@ -1,6 +1,6 @@
 # Object Model - Favorites
 
-(updated for QAP v12.4.9 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.2 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
 
 ## Favorite Types
 
@@ -142,6 +142,8 @@ The number at the end of each line is the field position in the ini line.
   * 3 `.strTaskStatus`: "Upcoming", "InProgress", "Overdue", "Done" or "Abandoned"; Done and Abandoned are set by the user, the other statuses are updated automatically according to the dates (see `UpdateTaskStatus()`)
   * 4 `.strTaskCategory`: category (free text, "|" and ";" not allowed)
   * 5 `.strTaskEndDate`: date and time when the task was set as Done or Abandoned
+  * 6 `.blnTaskLaunchAll`: add the "Launch all items" command to the task menu (1 or empty, added in v12.4.9.2)
+  * 7 `.blnTaskPinned`: show the task at the top of the Main menu, with the prefix `g_strPinnedTaskPrefix` (1 or empty, added in v12.4.9.2)
 * `.strFavoriteNotes`: multi-line notes for all favorite types, included in search; end-of-lines, tabs and backticks are encoded as in snippets (40)
 
 ### Container links (not saved)
@@ -216,7 +218,7 @@ The number at the end of each line is the field position in the ini line.
   * 36 blnFavoriteAutoExec
   * 37 blnReopenAfterLaunchingItem
   * 38 strAdaptiveMenuConditions
-  * 39 Task properties (strTaskStartDate;strTaskDueDate;strTaskStatus;strTaskCategory;strTaskEndDate)
+  * 39 Task properties (strTaskStartDate;strTaskDueDate;strTaskStatus;strTaskCategory;strTaskEndDate;blnTaskLaunchAll;blnTaskPinned)
   * 40 strFavoriteNotes
 
 Example:

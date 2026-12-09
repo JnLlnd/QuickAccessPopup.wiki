@@ -1,6 +1,6 @@
 # Object Model - QAP Features
 
-(updated for QAP v12.4.9 — see `class QAPfeatures` in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.2 — see `class QAPfeatures` in `QuickAccessPopup.ahk`)
 
 QAP Features are the commands and dynamic menus of Quick Access Popup that can be added as favorites of type "QAP" (see [Favorites](Object-Model---Favorites)), plus the Alternative menu features applied to a favorite selected in the menu.
 
@@ -92,14 +92,14 @@ The Alternative menu is displayed with the Alternative menu hotkey (or a QAP fea
 Categories are used in the Add QAP Feature tree view. System names (and default English names): 1-Featured (Featured), 2-DynamicMenus (Dynamic Menus), 3-QAPMenuEditing (QAP Menu Editing), 3.1-AddFavoriteOfType (Add Favorite of Type), 4-WindowManagement (Window Management), 5-WindowsFeature (Windows Features), 5.1-CloseComputer (Close Computer Commands), 6-Utility (Various Utilities), 7-QAPManagement (QAP Management).
 
 ## QAP Features list
-List of the 75 QAP Features (excluding the Alternative menu features) defined in v12.4.9, grouped by category, in the order of `QAPfeatures.__New()` (default names in English). QAP Features in more than one category are repeated in each of their categories (the Categories column lists all of them).
+List of the 76 QAP Features (excluding the Alternative menu features) defined in v12.4.9.2, grouped by category, in the order of `QAPfeatures.__New()` (default names in English). QAP Features in more than one category are repeated in each of their categories (the Categories column lists all of them).
 
 Notes:
 * Submenu: the item opens a submenu (the dynamic menu); for Recent Folders, Recent Files, Frequent Folders, Frequent Files and Drives, only when these menus are attached (option `RefreshedMenusAttached`, default); when detached, their name ends with "..." and the command opens the menu
 * Dynamic menu refresh: label of the command refreshing the dynamic menu when the QAP menu is shown
 * The 15 "Add Favorite of Type" features are created for each favorite type, except separators and the virtual back item
 
-Categories: [Featured](#featured-6), [Dynamic Menus](#dynamic-menus-15), [QAP Menu Editing](#qap-menu-editing-15), [Add Favorite of Type](#add-favorite-of-type-15), [Window Management](#window-management-9), [Windows Features](#windows-features-3), [Close Computer Commands](#close-computer-commands-10), [Various Utilities](#various-utilities-5), [QAP Management](#qap-management-20)
+Categories: [Featured](#featured-6), [Dynamic Menus](#dynamic-menus-15), [QAP Menu Editing](#qap-menu-editing-16), [Add Favorite of Type](#add-favorite-of-type-15), [Window Management](#window-management-9), [Windows Features](#windows-features-3), [Close Computer Commands](#close-computer-commands-10), [Various Utilities](#various-utilities-5), [QAP Management](#qap-management-20)
 
 ### Featured (6)
 
@@ -132,7 +132,7 @@ Categories: [Featured](#featured-6), [Dynamic Menus](#dynamic-menus-15), [QAP Me
 | `{Popular Files}` | Frequent Files | yes | `PopularFilesMenuShortcut` |  | `RefreshPopularMenus` | Featured, Dynamic Menus |
 | `{Drives}` | Drives | yes | `DrivesMenuShortcut` | `+^d` (Shift+Ctrl+D) | `RefreshDrivesMenu` | Dynamic Menus, Windows Features |
 
-### QAP Menu Editing (15)
+### QAP Menu Editing (16)
 
 | Code | Default name | Submenu | Command | Default shortcut | Dynamic menu refresh | Categories |
 |---|---|---|---|---|---|---|
@@ -143,6 +143,7 @@ Categories: [Featured](#featured-6), [Dynamic Menus](#dynamic-menus-15), [QAP Me
 | `{Hotstrings}` | Manage hotstrings |  | `GuiHotkeysManageHotstringsFromQAPFeature` |  |  | QAP Menu Editing |
 | `{Icons}` | Manage icons |  | `GuiIconsManageFromQAPFeature` |  |  | QAP Menu Editing |
 | `{Settings}` | Customize |  | `GuiShowFromQAPFeature` | `+^c` (Shift+Ctrl+C) |  | QAP Menu Editing, QAP Management |
+| `{Tasks}` | Manage tasks |  | `GuiTasksManageFromQAPFeature` |  |  | QAP Menu Editing |
 | `{CustomizeThisMenu}` | Customize this menu |  | `GuiShowFromCustomizeThisMenu` |  |  | QAP Menu Editing, QAP Management |
 | `{SwitchSettings}` | Switch Settings file... |  | `SwitchSettings` |  |  | QAP Menu Editing, QAP Management |
 | `{SwitchSettingsDefault}` | Switch to default settings file |  | `SwitchSettingsDefault` |  |  | QAP Menu Editing, QAP Management |
