@@ -171,6 +171,10 @@ Multiple selection is allowed; buttons are enabled according to the selected tas
 | Remove | `DialogTasksManageButtonRemove` | `TasksManageRemove` | at least one task, none in a read-only Shared menu; removes the tasks and all their items after confirmation |
 | Close | `GuiClose` | `GuiTasksManageClose` | always |
 
+* Context menu: when one task is selected, a right-click in the list (or the Apps key) shows the menu `menuTasksManageContext` (`2GuiContextMenu` calls `TasksManageContextMenu`, the menu is rebuilt each time) with the commands of the buttons (except Close), calling the same labels:
+  * Edit this task (default item, as double-click), Customize the items in this task, Launch all items, Show menu, ✓ Mark as done, Pin to Main menu / Unpin from Main menu and Remove
+  * names from the task menu language strings (`MenuTaskMenuEditThisTask`, `MenuTaskMenuEditTaskItems`, `MenuLaunchAllItems`, `MenuTaskMenuMarkAsDone`, `MenuTaskMenuPin` / `MenuTaskMenuUnpin`), and from the buttons for Show menu and Remove
+  * each item is enabled or disabled as its button
 * Read-only status of Shared menus is cached while the dialog box is open (`TaskIsInReadOnlyMenu()`, `g_aaManageTasksReadOnlyByFile`)
 * Removed task menus are kept in `g_aaManageTasksRemovedContainers` (skip tasks in a removed task menu, `TasksManageIsInRemovedContainer()`); when closing (`TasksManageAfterClose`), if the menu displayed in the Customize window was removed, its parent menu is displayed
 
