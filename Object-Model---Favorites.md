@@ -1,6 +1,6 @@
 # Object Model - Favorites
 
-(updated for QAP v12.4.9.2 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.3 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
 
 ## Favorite Types
 
@@ -143,7 +143,8 @@ The number at the end of each line is the field position in the ini line.
   * 4 `.strTaskCategory`: category (free text, "|" and ";" not allowed)
   * 5 `.strTaskEndDate`: date and time when the task was set as Done or Abandoned
   * 6 `.blnTaskLaunchAll`: add the "Launch all items" command to the task menu (1 or empty, added in v12.4.9.2)
-  * 7 `.blnTaskPinned`: show the task at the top of the Main menu, with the prefix `g_strPinnedTaskPrefix` (1 or empty, added in v12.4.9.2)
+  * 7 `.blnTaskPinned`: show the task at the top of the Main menu, with the prefix `g_strPinnedTaskPrefix` (1 or empty, added in v12.4.9.2); in collaborative or centralized Shared menus, saved empty: the pinned state is specific to each user and saved in the `[TasksPinned]` section of the user's settings file (v12.4.9.3, see [Tasks](Object-Model---Tasks#pinned-tasks-in-shared-menus))
+  * 8 `.blnTaskNoMarkDone`: remove the "✓ Mark as done" command from the task menu (1, or empty or 0 to keep it, added in v12.4.9.3)
 * `.strFavoriteNotes`: multi-line notes for all favorite types, included in search; end-of-lines, tabs and backticks are encoded as in snippets (40)
 
 ### Container links (not saved)
@@ -218,7 +219,7 @@ The number at the end of each line is the field position in the ini line.
   * 36 blnFavoriteAutoExec
   * 37 blnReopenAfterLaunchingItem
   * 38 strAdaptiveMenuConditions
-  * 39 Task properties (strTaskStartDate;strTaskDueDate;strTaskStatus;strTaskCategory;strTaskEndDate;blnTaskLaunchAll;blnTaskPinned)
+  * 39 Task properties (strTaskStartDate;strTaskDueDate;strTaskStatus;strTaskCategory;strTaskEndDate;blnTaskLaunchAll;blnTaskPinned;blnTaskNoMarkDone)
   * 40 strFavoriteNotes
 
 Example:

@@ -1,6 +1,6 @@
 # Settings File (QuickAccessPopup.ini)
 
-(updated for QAP v12.4.9 — see `class Settings` and the `ReadIniOption()` calls in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.3 — see `class Settings` and the `ReadIniOption()` calls in `QuickAccessPopup.ahk`)
 
 QAP settings are normally changed in the Customize and Options windows, so editing the settings file is not needed for normal use. This page is for advanced users. QAP does not always validate the values entered directly in the settings file: wrong values can give unpredictable results. Use the QAP feature "Edit QuickAccessPopup.ini" (or exit QAP before editing the file) and make a backup first.
 
@@ -16,6 +16,7 @@ QAP settings are normally changed in the Customize and Options windows, so editi
 | `[Global]` | options (see below) and internal values |
 | `[Favorites]` | favorites and menus (see [Favorites](Object-Model---Favorites) and [Containers](Object-Model---Containers)) |
 | `[Favorites-Backup]` | previous content of `[Favorites]`, kept when favorites are saved (internal backup) |
+| `[TasksPinned]` | tasks pinned by this user in collaborative or centralized Shared menus, in values `Pinned1`, `Pinned2`, etc., each with the key `Shared menu settings file path\|task path in the Shared menu` (since v12.4.9.3, see [Tasks](Object-Model---Tasks#pinned-tasks-in-shared-menus)) |
 | `[AlternativeMenuHotkeys]` | hotkeys of the Alternative menu features (see [QAP Features](Object-Model---QAP-Features)) |
 | `[AlternativeMenuModifiers]` | Alternative menu feature for each keyboard modifier (see [QAP Features](Object-Model---QAP-Features)) |
 | `[Gui-[theme name]]` | colors of each theme listed in `AvailableThemes`: `WindowColor`, `TextColor`, `ListviewBackground`, `ListviewText` and `MenuBackgroundColor` (hexadecimal RGB, like `E0E0E0`) |

@@ -1,8 +1,8 @@
 # Object Model - Tasks
 
-(updated for QAP v12.4.9.2 — see `UpdateTaskStatus()`, `Container.TaskNameWithDates()`, `GuiFavoriteTabTaskOptions` and `GuiTasksManage` in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.3 — see `UpdateTaskStatus()`, `Container.TaskNameWithDates()`, `GuiFavoriteTabTaskOptions` and `GuiTasksManage` in `QuickAccessPopup.ahk`)
 
-A task is a container (like a menu) grouping the favorites (folders, documents, applications, URLs, etc.) needed to do a piece of work, with task properties: start date, due date, status, category, end date and the "Launch all items" and "Pin to Main menu" options. The task menu item shows a status icon and the task dates, and its submenu ends with commands to launch all its items, mark the task as done, edit it or pin it to the Main menu. The "Manage tasks" dialog box gives a global view of the tasks in all menus. User documentation: https://www.quickaccesspopup.com/what-are-tasks/
+A task is a container (like a menu) grouping the favorites (folders, documents, applications, URLs, etc.) needed to do a piece of work, with task properties: start date, due date, status, category, end date and the "Mark as done", "Launch all items" and "Pin to Main menu" options. The task menu item shows a status icon and the task dates, and its submenu ends with commands to launch all its items, mark the task as done, edit it or pin it to the Main menu. The "Manage tasks" dialog box gives a global view of the tasks in all menus. User documentation: https://www.quickaccesspopup.com/what-are-tasks/
 
 ## Task container
 * Favorite type `Task` (see [Favorites](Object-Model---Favorites)), container type `Task` (`Container.AA.strMenuType`, see [Containers](Object-Model---Containers))
@@ -15,7 +15,7 @@ A task is a container (like a menu) grouping the favorites (folders, documents, 
 ## Task properties
 Saved in field 39 of the task favorite line, sub-values separated by ";" in a fixed order (future values will be added at the end):
 
-`start date;due date;status;category;end date;launch all;pinned`
+`start date;due date;status;category;end date;launch all;pinned;no mark as done`
 
 | # | Item property | Content |
 |---|---|---|
@@ -25,10 +25,11 @@ Saved in field 39 of the task favorite line, sub-values separated by ";" in a fi
 | 4 | `strTaskCategory` | free text, cannot contain "\|" or ";" (refused with the message `DialogTaskCategoryNoSeparator`) |
 | 5 | `strTaskEndDate` | end date-time `YYYYMMDDHH24MISS`, set when the task is Done or Abandoned, else empty |
 | 6 | `blnTaskLaunchAll` | 1 to add the "Launch all items" command to the task menu (see [Task menu](#task-menu)), else empty or 0 (added in v12.4.9.2) |
-| 7 | `blnTaskPinned` | 1 to show the task at the top of the Main menu (see [Pinned tasks](#pinned-tasks)), else empty or 0 (added in v12.4.9.2) |
+| 7 | `blnTaskPinned` | 1 to show the task at the top of the Main menu (see [Pinned tasks](#pinned-tasks)), else empty or 0 (added in v12.4.9.2); always empty for tasks in collaborative or centralized Shared menus, see [Pinned tasks in Shared menus](#pinned-tasks-in-shared-menus) (v12.4.9.3) |
+| 8 | `blnTaskNoMarkDone` | 1 to remove the "✓ Mark as done" command from the task menu (see [Task menu](#task-menu)), else empty or 0 (added in v12.4.9.3; saved as the opposite of the Task Options checkbox so that tasks saved before this option keep the command) |
 
 * Example: `Task|Discover QAP Tasks|> My Tasks > Discover QAP Tasks|...|20261202174638;20261209000000;InProgress;;;;|...` (pinned: `...;InProgress;;;;1|...`)
-* Lines saved by older versions have only 5 sub-values: the missing values are empty
+* Lines saved by older versions have fewer sub-values (5 before v12.4.9.2, 7 before v12.4.9.3): the missing values are empty
 * No pipe escaping in field 39: "\|" and ";" are refused in the category, and the other values never contain them
 * A time of `000000` means "no time": for a due date, it means the end of the due day (`235959`)
 * Dates are AutoHotkey date-time stamps compared as strings with `A_Now`
@@ -72,6 +73,7 @@ Tab `DialogAddFavoriteTabsTask` ("Task Options") of the Add, Edit and Copy favor
   * Done or Abandoned: keep the current end date (for example from Done to Abandoned), else now
   * Automatic: empty
 * **Category**: ComboBox listing the existing categories (`GetTaskCategoriesList()`: categories of all tasks in all containers except Search results, without duplicates, sorted, case insensitive); a new category can be typed
+* **Mark as done**: checkbox `DialogTaskMarkDone` ("Add "✓ Mark as done" to the task menu"), checked by default, saved in `blnTaskNoMarkDone` (opposite value)
 * **Launch all items**: checkbox `DialogTaskLaunchAll` ("Add "Launch all items" to the task menu"), saved in `blnTaskLaunchAll`
 * **Pin**: checkbox `DialogTaskPinned` ("Pin this task at the top of the Main menu"), saved in `blnTaskPinned`
 * The "Edit this task" command of the task menu and the Edit button of the Manage tasks dialog box open the Edit dialog box on this tab (flag `g_blnEditTaskOptionsTab`, reset after showing the dialog box and in `GuiAddFavoriteCleanup`)
@@ -84,7 +86,7 @@ At the bottom of a task submenu, after a separator, QAP adds (`Container.AddCust
 |---|---|---|---|
 | Customize the items in this task | `MenuTaskMenuEditTaskItems` | `CustomizeThisMenuFromGeneratedItem` | if the option "Add Customize this menu" (`[Global] AddCustomizeThisMenu`) is on, followed by a separator |
 | Launch all items | `MenuLaunchAllItems` | `TaskMenuLaunchAll` | if `blnTaskLaunchAll` is on; disabled if the task is empty |
-| ✓ Mark as done | `MenuTaskMenuMarkAsDone` | `TaskMenuMarkDone` | always |
+| ✓ Mark as done | `MenuTaskMenuMarkAsDone` | `TaskMenuMarkDone` | unless `blnTaskNoMarkDone` is on |
 | Edit this task | `MenuTaskMenuEditThisTask` | `TaskMenuEditTask` | always |
 | Pin to Main menu / Unpin from Main menu | `MenuTaskMenuPin` / `MenuTaskMenuUnpin` | `TaskMenuPin` | always (label according to `blnTaskPinned`) |
 
@@ -92,7 +94,8 @@ At the bottom of a task submenu, after a separator, QAP adds (`Container.AddCust
 * `TaskMenuLaunchAll`: launches all the task items as for a group (`LaunchAllTaskItems(oTaskItem)`, calling `Container.Item.OpenGroup()`)
 * `TaskMenuMarkDone` and `TaskMenuPin`:
   * ask to save unsaved changes in the Customize window first
-  * refuse if the task is in a read-only Shared menu (`DialogTaskMarkDoneReadOnly` or `DialogTaskReadOnly`)
+  * refuse if the task is in a read-only Shared menu (`DialogTaskMarkDoneReadOnly` or `DialogTaskReadOnly`), except Pin for tasks in collaborative or centralized Shared menus (see [Pinned tasks in Shared menus](#pinned-tasks-in-shared-menus))
+  * if the task is in a Shared menu, reserve it (`ExternalMenuAvailableForLock(true)`, refused if reserved by another user) and flag it to be saved (`blnNeedSave`); get the task item again, in case the Shared menu was reloaded because it was modified by another user (not for Pin in collaborative or centralized Shared menus)
   * Mark as done: asks confirmation (`DialogTaskMarkDonePrompt`), then sets the status to `Done` and the end date (now, if none)
   * Pin or Unpin: toggles `blnTaskPinned`
   * then save the favorites, reload them and rebuild the menus (`GuiSaveAndDoNothing`), and refresh the Customize window if it is open
@@ -129,6 +132,8 @@ With `[Global] TasksAddBothDates=1`:
 * If the option `TasksHideCompleted` is on (default), `Container.GetMenuItemDisplay()` skips the Done and Abandoned tasks when building the menu; their shortcuts and hotstrings are not enabled
 * A separator following only hidden completed tasks is also skipped (avoid consecutive separators)
 * In the Customize window, the type of hidden completed tasks is displayed between parentheses, as for disabled favorites (`Container.Item.GetItemTypeLabelForList()`)
+* Quick Launch also skips hidden completed tasks and their items, as well as disabled favorites (`Container.LoadSearchResult()` with `blnMenuRulesOnly`, since v12.4.9.3); the Customize search still finds them
+* `Container.Item.IsCompletedTaskHidden()`: true if the item is a Done or Abandoned task and the option `TasksHideCompleted` is on
 
 ## Pinned tasks
 Tasks with `blnTaskPinned` are shown at the top of the Main menu, followed by a separator, in addition to their place in their parent menu (`Container.AddPinnedTasks()`, called by `BuildMenu()` for the Main menu):
@@ -138,10 +143,20 @@ Tasks with `blnTaskPinned` are shown at the top of the Main menu, followed by a 
 * `g_intPinnedTasksHeaderItems`: number of items inserted at the top of the Main menu (pinned tasks and separator); `GetMenuHeaderItems(strMenuPath)` returns it for the Main menu (0 for other menus) and it is subtracted from `A_ThisMenuItemPos` before getting the favorite at a menu position
 * `g_blnHasPinnedTasks`: true if at least one task was pinned when loading favorites, or pinned since; avoids scanning the menus when no task is pinned (reset by `AddPinnedTasks()` if no pinned task is found)
 
+### Pinned tasks in Shared menus
+Since v12.4.9.3, in collaborative (`MenuType=2`) or centralized (`MenuType=3`) Shared menus, pinned tasks are specific to each user: the pinned state is saved in the user's settings file instead of the Shared menu settings file (in personal Shared menus, `MenuType=1`, and in the user's own menus, it is saved in field 39).
+* `Container.AA.intMenuExternalType`: type of the Shared menu, read from `[Global] MenuType` of its settings file when the Shared menu is loaded (1 if empty)
+* `TaskPinnedLocalKey(oTask)`: returns the key of a task in a collaborative or centralized Shared menu, `settings file path|task path in the Shared menu` (for example `C:\Shared\Team.ini| > Projects > My task`), or empty for other tasks
+* `[TasksPinned]` section of the user's settings file: one key per pinned task, in values `Pinned1`, `Pinned2`, etc. (numbered values because task names may contain `=`); see [Settings File](Settings-File)
+* Loading: `TasksPinnedLocalLoad()` reads the section in `g_aaTasksPinnedLocal` before loading the favorites (`LoadFavoritesFromIni`); when a task is loaded (`Container.Item.__New()`), `blnTaskPinned` is set from `g_aaTasksPinnedLocal` and sub-value 7 of field 39 is ignored
+* Saving: sub-value 7 is saved empty in the Shared menu settings file; after saving the favorites (`GuiSaveAndDoNothing`), `TasksPinnedLocalSave()` updates `g_aaTasksPinnedLocal` with the pinned state of the loaded tasks (`TasksPinnedLocalUpdate()`, recursive) and rewrites the section only if it changed; keys of tasks in Shared menus not loaded (unavailable) are kept
+* Pinning or unpinning these tasks (task menu command, Task Options checkbox or Manage tasks button) does not reserve the Shared menu and is allowed in read-only Shared menus
+* Limit: if a task is renamed or moved in the Shared menu, its key changes and it must be pinned again (the old key stays in the section, without effect)
+
 ## Manage tasks dialog box
 Global view of the tasks in all menus, opened from the Customize window "Tools" menu (`GuiTasksManage`) or with the QAP feature `{Tasks}` (`GuiTasksManageFromQAPFeature`, see [QAP Features](Object-Model---QAP-Features)). Modal dialog box (Gui 2, owned by the Customize window), resizable.
 
-* Changes are made to the menus objects and saved (or cancelled) in the Customize window, as in the Manage hotkeys or Manage icons dialog boxes (`EnableSaveAndCancel`); for tasks in Shared menus, the menu is reserved and flagged to be saved (`TasksManageCanChange()`)
+* Changes are made to the menus objects and saved (or cancelled) in the Customize window, as in the Manage hotkeys or Manage icons dialog boxes (`EnableSaveAndCancel`); for tasks in Shared menus, the menu is reserved and flagged to be saved (`TasksManageCanChange()`, calling `ReserveExternalMenuOfItem()`); if the Shared menu was modified by another user since it was loaded, it is reloaded when reserved: the change is cancelled (message `OopsErrorIniFileModified`), the loop on the selected tasks stops (`g_blnManageTasksMenuReloaded`) and the list is reloaded with the new objects
 * `g_blnManageTasksOpen`: true while the dialog box is open; the generated task menu commands and the Alternative menu are refused (message `DialogTasksManageOpen`)
 * Tasks are collected with `Container.CollectTasks(saTasks)` (recursive, in the menus order) in `g_saManageTasks`; their status is updated with `UpdateTaskStatus()` when the list is loaded
 
@@ -165,7 +180,7 @@ Multiple selection is allowed; buttons are enabled according to the selected tas
 | Edit | `DialogTasksManageButtonEdit` | `TasksManageEdit` | one task selected (also double-click): closes the dialog box, shows the task menu in the Customize window and edits the task on the Task Options tab |
 | Items | `DialogTasksManageButtonItems` | `TasksManageItems` | one task selected: closes the dialog box and shows the task menu in the Customize window |
 | Done | `DialogTasksManageButtonDone` | `TasksManageMarkDone` | at least one active task, none in a read-only Shared menu; asks confirmation |
-| Pin / Unpin | `DialogTasksManageButtonPin` / `DialogTasksManageButtonUnpin` | `TasksManagePin` | all selected tasks have the same pinned state, none in a read-only Shared menu |
+| Pin / Unpin | `DialogTasksManageButtonPin` / `DialogTasksManageButtonUnpin` | `TasksManagePin` | all selected tasks have the same pinned state, none in a read-only Shared menu (except collaborative or centralized Shared menus, see [Pinned tasks in Shared menus](#pinned-tasks-in-shared-menus)) |
 | Launch all | `DialogTasksManageButtonLaunchAll` | `TasksManageLaunchAll` | one task with items (`LaunchAllTaskItems()`) |
 | Show menu | `DialogTasksManageButtonShowMenu` | `TasksManageShowMenu` | one task with items: shows a copy of the task menu in the "Container In Gui" menu (`LoadContainerInGuiCopy()`) at the position set in Options, Popup menu; the dialog box stays open |
 | Remove | `DialogTasksManageButtonRemove` | `TasksManageRemove` | at least one task, none in a read-only Shared menu; removes the tasks and all their items after confirmation |
@@ -227,5 +242,12 @@ Then it writes `TasksDefaultMenuBuilt=1`.
 | `TasksManageSortByList(intSortBy, blnDesc)` | "Sort by" dropdown list with the sort order arrow |
 | `TaskItemsCount(oTask)` | number of items in a task |
 | `TaskIsInReadOnlyMenu(oTask)` | true if the task is in a read-only Shared menu |
-| `TasksManageCanChange(oTask)` | reserve the Shared menu of a task before changing it |
+| `TasksManageCanChange(oTask)` | reserve the Shared menu of a task before changing it (sets `g_blnManageTasksMenuReloaded` if the Shared menu was reloaded) |
+| `ReserveExternalMenuOfItem(oItem, varOwner, ByRef blnReloaded)` | reserve the Shared menu of an item before changing it in a Manage dialog box (Tasks, Icons, Shortcuts/Hotstrings); returns false if refused or if the Shared menu was reloaded |
+| `Container.Item.IsCompletedTaskHidden()` | true if the item is a completed task hidden in menus |
+| `TaskPinnedLocalKey(oTask)` | key of a task in a collaborative or centralized Shared menu for the `[TasksPinned]` section, or empty |
+| `TasksPinnedLocalLoad()` | load the `[TasksPinned]` section in `g_aaTasksPinnedLocal` |
+| `TasksPinnedLocalSave()` | update `g_aaTasksPinnedLocal` and save the `[TasksPinned]` section if changed |
+| `TasksPinnedLocalUpdate(oContainer)` | update `g_aaTasksPinnedLocal` with the pinned state of the loaded tasks (recursive) |
+| `TasksPinnedLocalList()` | keys in `g_aaTasksPinnedLocal`, one per line |
 | `TasksManageIsInRemovedContainer(oTask)` | true if the task is in a task menu removed in Manage tasks |
