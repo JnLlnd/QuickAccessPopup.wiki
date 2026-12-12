@@ -1,6 +1,6 @@
 # Object Model - Favorites
 
-(updated for QAP v12.4.9.3 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.4 — see `class Favorites` and `class Container.Item` in `QuickAccessPopup.ahk`)
 
 ## Favorite Types
 
@@ -101,6 +101,7 @@ The number at the end of each line is the field position in the ini line.
   * for types Menu, External and Task (since v10.4.0.9.1): menu auto sort order (0 manual, 1 name, 2 last created, 3 last edit, 4 last used, 5 usage, reverse order if negative)
   * for type External: the starting number of favorites in the external settings file (deprecated since v8.1.9.1) is not supported since v10.4 and is erased when loading
   * note: the read-only status of an external menu is stored only in its own settings file under `[Global] MenuReadOnly=0/1`
+  * note: the other properties of an external menu (`MenuType`, `MenuName`, `WriteAccessUsers`, `WriteAccessMessage`, `LastModifiedFromSystem`) are also stored only in the `[Global]` section of its own settings file, not in the favorite's fields; they are written from the "Shared menu" tab of the Add/Edit Favorite dialog box when the external menu is created and, since v12.4.9.4, when it is edited if a value changed (see [Containers](Object-Model---Containers#external-shared-menus-settings-file))
 * `.blnFavoriteFtpEncoding`: encoding of FTP username and password, 0 do not encode, 1 encode (12)
 * `.blnFavoriteElevate`: elevate application, 0 do not elevate, 1 elevate (13)
 * `.intFavoriteDisabled`: enabled and visible (0), disabled and hidden (1), enabled but hidden in menu with shortcut/hotstring still active (-1); if this is a container, all its items are disabled or hidden (14)
