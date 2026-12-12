@@ -1,6 +1,6 @@
 # Object Model - Tasks
 
-(updated for QAP v12.4.9.3 — see `UpdateTaskStatus()`, `Container.TaskNameWithDates()`, `GuiFavoriteTabTaskOptions` and `GuiTasksManage` in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.4 — see `UpdateTaskStatus()`, `Container.TaskNameWithDates()`, `GuiFavoriteTabTaskOptions` and `GuiTasksManage` in `QuickAccessPopup.ahk`)
 
 A task is a container (like a menu) grouping the favorites (folders, documents, applications, URLs, etc.) needed to do a piece of work, with task properties: start date, due date, status, category, end date and the "Mark as done", "Launch all items" and "Pin to Main menu" options. The task menu item shows a status icon and the task dates, and its submenu ends with commands to launch all its items, mark the task as done, edit it or pin it to the Main menu. The "Manage tasks" dialog box gives a global view of the tasks in all menus. User documentation: https://www.quickaccesspopup.com/what-are-tasks/
 
@@ -145,13 +145,14 @@ Tasks with `blnTaskPinned` are shown at the top of the Main menu, followed by a 
 
 ### Pinned tasks in Shared menus
 Since v12.4.9.3, in collaborative (`MenuType=2`) or centralized (`MenuType=3`) Shared menus, pinned tasks are specific to each user: the pinned state is saved in the user's settings file instead of the Shared menu settings file (in personal Shared menus, `MenuType=1`, and in the user's own menus, it is saved in field 39).
-* `Container.AA.intMenuExternalType`: type of the Shared menu, read from `[Global] MenuType` of its settings file when the Shared menu is loaded (1 if empty)
+* `Container.AA.intMenuExternalType`: type of the Shared menu, read from `[Global] MenuType` of its settings file when the Shared menu is loaded (1 if empty), and updated when the type is changed in the Edit Favorite dialog box (since v12.4.9.4, see [Containers](Object-Model---Containers))
 * `TaskPinnedLocalKey(oTask)`: returns the key of a task in a collaborative or centralized Shared menu, `settings file path|task path in the Shared menu` (for example `C:\Shared\Team.ini| > Projects > My task`), or empty for other tasks
 * `[TasksPinned]` section of the user's settings file: one key per pinned task, in values `Pinned1`, `Pinned2`, etc. (numbered values because task names may contain `=`); see [Settings File](Settings-File)
 * Loading: `TasksPinnedLocalLoad()` reads the section in `g_aaTasksPinnedLocal` before loading the favorites (`LoadFavoritesFromIni`); when a task is loaded (`Container.Item.__New()`), `blnTaskPinned` is set from `g_aaTasksPinnedLocal` and sub-value 7 of field 39 is ignored
 * Saving: sub-value 7 is saved empty in the Shared menu settings file; after saving the favorites (`GuiSaveAndDoNothing`), `TasksPinnedLocalSave()` updates `g_aaTasksPinnedLocal` with the pinned state of the loaded tasks (`TasksPinnedLocalUpdate()`, recursive) and rewrites the section only if it changed; keys of tasks in Shared menus not loaded (unavailable) are kept
 * Pinning or unpinning these tasks (task menu command, Task Options checkbox or Manage tasks button) does not reserve the Shared menu and is allowed in read-only Shared menus
 * Limit: if a task is renamed or moved in the Shared menu, its key changes and it must be pinned again (the old key stays in the section, without effect)
+* Changing the Shared menu type (since v12.4.9.4): from Personal to Collaborative/Centralized, the pinned state of the loaded tasks is copied to `[TasksPinned]` at the next save (`TasksPinnedLocalUpdate()`) and sub-value 7 in the Shared menu settings file is then ignored; from Collaborative/Centralized to Personal, the pinned state is kept only if the Shared menu settings file is saved (sub-value 7), else tasks must be pinned again
 
 ## Manage tasks dialog box
 Global view of the tasks in all menus, opened from the Customize window "Tools" menu (`GuiTasksManage`) or with the QAP feature `{Tasks}` (`GuiTasksManageFromQAPFeature`, see [QAP Features](Object-Model---QAP-Features)). Modal dialog box (Gui 2, owned by the Customize window), resizable.
@@ -182,7 +183,7 @@ Multiple selection is allowed; buttons are enabled according to the selected tas
 | Done | `DialogTasksManageButtonDone` | `TasksManageMarkDone` | at least one active task, none in a read-only Shared menu; asks confirmation |
 | Pin / Unpin | `DialogTasksManageButtonPin` / `DialogTasksManageButtonUnpin` | `TasksManagePin` | all selected tasks have the same pinned state, none in a read-only Shared menu (except collaborative or centralized Shared menus, see [Pinned tasks in Shared menus](#pinned-tasks-in-shared-menus)) |
 | Launch all | `DialogTasksManageButtonLaunchAll` | `TasksManageLaunchAll` | one task with items (`LaunchAllTaskItems()`) |
-| Show menu | `DialogTasksManageButtonShowMenu` | `TasksManageShowMenu` | one task with items: shows a copy of the task menu in the "Container In Gui" menu (`LoadContainerInGuiCopy()`) at the position set in Options, Popup menu; the dialog box stays open |
+| Show menu | `DialogTasksManageButtonShowMenu` | `TasksManageShowMenu` | one task with items: shows a copy of the task menu in the "Container In Gui" menu (`LoadContainerInGuiCopy()`, which stores the source menu path in `.strSourceMenuPath`) at the position set in Options, Popup menu; the dialog box stays open; since v12.4.9.4, a QAP feature of this menu opening the Customize window (like "Add Favorite - ...") opens the task menu itself, not its copy (see `GuiShow`) |
 | Remove | `DialogTasksManageButtonRemove` | `TasksManageRemove` | at least one task, none in a read-only Shared menu; removes the tasks and all their items after confirmation |
 | Close | `GuiClose` | `GuiTasksManageClose` | always |
 
