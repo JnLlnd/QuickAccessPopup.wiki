@@ -1,6 +1,6 @@
 # Object Model - Containers
 
-(updated for QAP v12.4.9 — see `class Containers` and `class Container` in `QuickAccessPopup.ahk`; this page replaces the former "Menus and groups" page)
+(updated for QAP v12.4.9.4 — see `class Containers` and `class Container` in `QuickAccessPopup.ahk`; this page replaces the former "Menus and groups" page)
 
 A container is a menu, a group, a task, a shared (external) menu or a search result. Since v10, each container is an instance of the class `Container`, and the favorites it contains are instances of `Container.Item` (see [Favorites](Object-Model---Favorites)).
 
@@ -70,6 +70,7 @@ new Container(strType, strContainerName, intAutoSort := 0, oParentMenu := "", st
 * `.strMenuExternalLastModifiedNow`: current value of `[Global] LastModified`
 * `.strMenuExternalLastModifiedFromNetworkOrCoud`: value of `[Global] LastModifiedFromSystem`; if true (v9.1+), the modification timestamp is taken from the system and adjusted to UTC (needed for Dropbox, etc.), else the file timestamp is used (OK for file servers)
 * `.blnNeedSave`: the external menu was changed and must be saved
+* `.intMenuExternalType`: value of `[Global] MenuType` (1 Personal, 2 Collaborative, 3 Centralized; 1 if empty), read when the external menu is loaded and updated when the type is changed in the Edit Favorite dialog box (used by `TaskPinnedLocalKey()`, see [Tasks](Object-Model---Tasks))
 
 ### Properties of Live Folder menus
 * Live Folder menus are containers of type "Menu" built when the menu is built (see `BuildLiveFolderMenu()`), from the Live Folder options of the folder favorite (fields 15-19, 22, 27-29, 31, 33-34 in [Favorites](Object-Model---Favorites))
@@ -131,7 +132,14 @@ MenuReadOnly=0
 LastModified=20170316093906
 LastModifiedFromSystem=1
 ```
-* `MenuReservedBy`: user locking the menu while it is edited, in the format "UserName (ComputerName)"; the lock is released when loading if it belongs to the current user (see `ExternalMenuAvailableForLock()`)
+* `MenuReservedBy`: user locking the menu while it is edited, in the format "ComputerName (UserName)" in Personal menus and "UserName (ComputerName)" in Collaborative or Centralized menus; the lock is released when loading if it belongs to the current user (see `ExternalMenuAvailableForLock()`)
+* Writing the `[Global]` values (`MenuType`, `MenuName`, `WriteAccessUsers`, `WriteAccessMessage`, `LastModifiedFromSystem`, then `LastModified`) from the "Shared menu" tab of the Add/Edit Favorite dialog box (in `GuiAddFavoriteSave`), when the dialog box is saved (not when the Customize window is saved):
+  * never if the external settings file is read-only (`ExternalMenuIsReadOnly()`), or if the location was changed without opening the "Shared menu" tab (`g_blnExternalLocationChanged`, the tab would still contain the values of the previous file)
+  * when a shared menu is created (`GuiAddFavoriteSave`, the menu type is required by `GuiAddFavoriteSaveValidate`)
+  * when an existing shared menu is edited (`GuiEditFavoriteSave`, since v12.4.9.4): only if a menu type is selected and at least one value differs from the file (`ExternalMenuGlobalValuesChanged()`), so that `LastModified` is not updated (forcing other users to reload the menu) when nothing changed; refused if the menu is reserved by another user (`ExternalMenuAvailableForLock()`, the dialog box stays open); if the type changes between Personal and Collaborative/Centralized and the menu is reserved by the current user, `MenuReservedBy` is rewritten in the format of the new type
+  * never from the other save commands (copy, move, express add, multiple add): they have no "Shared menu" tab and their empty values would set the type to Centralized (3) with no user having write access
+  * after writing, the external menu object is updated (`.strMenuExternalLastModifiedWhenLoaded`, `.strMenuExternalLastModifiedNow`, `.strMenuExternalLastModifiedFromNetworkOrCoud`, `.intMenuExternalType`) so that the current user does not have to reload the menu after its own change
+  * changing the type between Personal and Collaborative/Centralized changes where pinned tasks are saved (shared settings file or each user's `[TasksPinned]` section, see [Tasks](Object-Model---Tasks)); tasks may have to be pinned again
 * An external menu cannot be inserted under another external menu
 * If the external settings file is unavailable, the menu is empty and an error message is displayed (this message can be disabled for a file, saved in `[Global] ExternalErrorMessageExclusions` of the main settings file)
 
@@ -155,6 +163,6 @@ Task items are displayed with their dates (see `TaskNameWithDates()` and `Format
 * Building menus: `BuildMenu()` (recursive), `BuildLiveFolderMenu()`, `PrepareGroupInMenu()`, `GetMenuItemDisplay()`, `AddMenuIcon()`, `AddCustomizeThisMenu()`, `AddCloseMenu()`, `MenuNameWithNumericShortcut()`, `RefreshDynamicMenus()`
 * Backup and index: `BackupContainer()`, `RestoreContainersIndex()`
 * Sorting: `SortContainer()`, `GetCriteriaSortContainer()`, `GetSortOrder()`, `OopsMenuIsSorted()`, `GetCriteriaSortLiveFolder()`
-* External menus: `ExternalMenuModifiedSinceLoaded()`, `FavoriteIsUnderExternalMenu()`, `ExternalMenuAvailableForLock()`
+* External menus: `ExternalMenuModifiedSinceLoaded()`, `FavoriteIsUnderExternalMenu()`, `ExternalMenuAvailableForLock()`; functions `ExternalMenuIsReadOnly()`, `ExternalMenuGetModifiedDateTime()`, `ExternalMenuGlobalValuesChanged()`
 * Customize window: `LoadInGui()`, `MoveFavorite()`, `BuildMenuListDropDown()`, `LoadMenuHotkeysToManageList()`, `LoadMenuIconsManage()`, `LoadInTreeViewMenus()`, `LoadInListViewItems()`
 * Other: `FavoriteNameIsUnique()`, `FoundIdenticalFavorite()`, `GetContainerItem()`, `GetPositionOfContainerFavoriteInParentContainer()`, `SearchAndReplace()`, `LaunchAutoExec()`, `UpdateUsageDbFrequency()`, `ResetQAPSpecialDefaultNames()`, `ContainerCount()`
