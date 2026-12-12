@@ -1,6 +1,6 @@
 # Settings File (QuickAccessPopup.ini)
 
-(updated for QAP v12.4.9.3 — see `class Settings` and the `ReadIniOption()` calls in `QuickAccessPopup.ahk`)
+(updated for QAP v12.4.9.4 — see `class Settings` and the `ReadIniOption()` calls in `QuickAccessPopup.ahk`)
 
 QAP settings are normally changed in the Customize and Options windows, so editing the settings file is not needed for normal use. This page is for advanced users. QAP does not always validate the values entered directly in the settings file: wrong values can give unpredictable results. Use the QAP feature "Edit QuickAccessPopup.ini" (or exit QAP before editing the file) and make a backup first.
 
@@ -21,7 +21,7 @@ QAP settings are normally changed in the Customize and Options windows, so editi
 | `[AlternativeMenuModifiers]` | Alternative menu feature for each keyboard modifier (see [QAP Features](Object-Model---QAP-Features)) |
 | `[Gui-[theme name]]` | colors of each theme listed in `AvailableThemes`: `WindowColor`, `TextColor`, `ListviewBackground`, `ListviewText` and `MenuBackgroundColor` (hexadecimal RGB, like `E0E0E0`) |
 
-Shared menus settings files have their own `[Global]` values (`MenuName`, `MenuType`, `WriteAccessUsers`, `WriteAccessMessage`, `MenuReservedBy`, `MenuReadOnly`, `LastModified`, `LastModifiedFromSystem`): see [Containers](Object-Model---Containers#external-shared-menus-settings-file).
+Shared menus settings files have their own `[Global]` values (`MenuName`, `MenuType`, `WriteAccessUsers`, `WriteAccessMessage`, `MenuReservedBy`, `MenuReadOnly`, `LastModified`, `LastModifiedFromSystem`): see [Containers](Object-Model---Containers#external-shared-menus-settings-file). They are written from the "Shared menu" tab of the Add/Edit Favorite dialog box when a Shared menu is created and, since v12.4.9.4, when an existing Shared menu is edited (only if a value changed).
 
 ## Options object model (o_Settings)
 * `o_Settings := new Settings`
