@@ -147,6 +147,12 @@ LastModifiedFromSystem=1
 * When `.blnGroupInMenu` is true, `PrepareGroupInMenu()` creates in the group's item `.oGroupSubMenu`, a copy of the group container:
   * type "Menu", menu path ending with `g_strGroupInMenuSuffix` ("-GroupInMenu")
   * the first items (`g_intGroupInMenuHeaderItems`, 2) are a copy of the group item named "Launch all items" (with `.blnIsGroupInMenu` true) and a separator
+* When a command of this copy opens the Customize window, `GuiShow` opens the original group (`GroupInMenuOriginalPath()`)
+
+## "Container In Gui" menu
+* The container `o_L["MenuContainerInGui"]` holds a copy of another container, shown as a popup menu by the "Container In Gui" button of the Customize window or QAP feature (`ContainerInGuiShortcut`, `RefreshContainerInGui`, copy of `o_MenuInGui`) and by the "Show menu" button of the Manage tasks dialog box (copy of the task menu, see [Tasks](Object-Model---Tasks))
+* `LoadContainerInGuiCopy(oSourceContainer, blnResetLiveFolderItems)` resets the container, copies the items of the source container (`BackupItem()`, names made unique), copies its menu icons size, stores the source menu path in `.strSourceMenuPath` (since v12.4.9.4) and builds the menu
+* When a QAP feature of this menu opens the Customize window (like "Add Favorite - ..." or "Customize this menu"), `A_ThisMenu` is the "Container In Gui" menu: since v12.4.9.4, `GuiShow` opens the source menu (`.strSourceMenuPath`) instead of the copy, or the Main menu if the source menu does not exist anymore (for example, a copy of a search result)
 
 ## Displaying items in menus
 `GetMenuItemDisplay()` is the single source of the display rules used by `BuildMenu()`:
